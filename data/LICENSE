@@ -1,0 +1,26 @@
+ASL-Citizen-Rev38 annotation layer
+==================================
+
+Copyright (c) 2026 Cristian Lazo Quispe, Marieth Franciss Perez Zevallos, Alytza Thalía Cano Rodríguez,
+Larry Umberger and Gissella Bejarano.
+
+The following files are licensed under the Creative Commons Attribution 4.0 International licence
+(CC BY 4.0), https://creativecommons.org/licenses/by/4.0/ :
+
+  configs/asl/pairs_certified.csv     the 38 certified reversal pairs (19 Exact, 19 Almost Exact)
+  configs/asl/pairs_dropped.csv       the 12 graded candidate pairs not confirmed, with reasons
+  data/pairs/annotators_sheet.csv     the annotators' graded candidates (source sheet)
+  data/pairs/reviewer_sheet.csv       the reviewer's pass (source sheet)
+  data/pairs/reviewer_drop_reasons.csv
+
+You may share and adapt them for any purpose, provided you give appropriate credit by citing the
+paper (CITATION.cff at the repository root).
+
+data/splits/asl_citizen_test.csv (the official test split's file names, glosses, label indices and
+signer ids in the row order of the logit dumps) restates metadata of the official ASL-Citizen split
+and follows the ASL-Citizen terms; it is provided so that dumps can be checked against a fixed order.
+
+These files contain gloss names, file names, label indices and signer ids only. They do not contain
+any video, pose, frame or other content of ASL-Citizen. ASL-Citizen itself is distributed by
+Microsoft Research under its own terms
+(https://www.microsoft.com/en-us/research/project/asl-citizen/) and must be obtained from there.

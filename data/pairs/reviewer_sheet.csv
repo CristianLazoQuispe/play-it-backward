@@ -1,0 +1,43 @@
+# The reviewer's file: the 38 pairs kept after a Deaf ASL signer reviewed the annotators' 50 pair by
+# pair (final grade in the last column; 8 grades changed). Read by scripts/data/build_pairs_final.py;
+# the instrument it produces is configs/asl/pairs_certified.csv (CC BY 4.0).
+,,,,,,,,,,
+#,par,par,Simetria en el tiempo,par,Simetria en el tiempo,acuerdo A→B,acuerdo B→A,Tipo de Par Inicial,Feedback Larry,Pair Type after Feedback
+1,ADOPT / DROP,ADOPT,Casi,DROP,Casi,3/3,3/3,Almost Exact Pair,agree,Almost Exact Pair
+5,AWAKE / CLOSEEYES,AWAKE,No,CLOSEEYES,No,3/3,3/3,Exact Pair,agree,Exact Pair
+9,BRING / CARRY,BRING,No,CARRY,No,3/3,3/3,Exact Pair,agree,Exact Pair
+10,CASTLE4 / HOUSE,CASTLE4,Casi,HOUSE,No,3/3,3/3,Almost Exact Pair,agree,Almost Exact Pair
+11,CEREAL / DRY,CEREAL,No,DRY,No,3/3,3/3,Exact Pair,agree,Exact Pair
+12,CONFIDENT / EXPRESS,CONFIDENT,No,EXPRESS,No,3/3,3/3,Exact Pair,"Almost Extact Pair, movement: 'Express' - a circular movement",Almost Exact Pair
+13,DECLINE / IMPROVE,DECLINE,No,IMPROVE,No,3/3,3/3,Almost Exact Pair,"agree, but also could be Exact Pair: 'Improve' sign can use a single movement",Exact Pair
+14,DEMAND1 / SHOW,DEMAND1,No,SHOW,No,3/3,3/3,Exact Pair,"Almost Extact Pair, different handshape. 'Demand' sign use 'X' handshape",Almost Exact Pair
+15,DEMOTE / PROMOTE,DEMOTE,No,PROMOTE,No,3/3,3/3,Exact Pair,agree,Exact Pair
+16,DOLPHIN3 / FLOAT3,DOLPHIN3,No,FLOAT3,No,3/3,3/3,Almost Exact Pair,agree,Almost Exact Pair
+17,DOWNSIZE1 / VLOG,DOWNSIZE1,No,VLOG,No,3/3,3/3,Exact Pair,agree,Exact Pair
+18,EMPHASIS / IMPRESS,EMPHASIS,No,IMPRESS,No,3/3,3/3,Exact Pair,agree,Exact Pair
+19,ERUPT1 / MISSING,ERUPT1,Simetrico,MISSING,No,3/3,3/3,Exact Pair,agree,Exact Pair
+20,FAULT / PREFER,FAULT,No,PREFER,No,3/3,3/3,Exact Pair,Almost Exact Pair (different movement),Almost Exact Pair
+22,FORM / IMPORTANT ⚠️,FORM,No,IMPORTANT ⚠️,No,3/3,3/3,Almost Exact Pair,agree,Almost Exact Pair
+23,GROWUP / SHORTPERSON,GROWUP,No,SHORTPERSON,No,3/3,3/3,Exact Pair,agree,Exact Pair
+24,HABIT / MOUNTAIN1,HABIT,No,MOUNTAIN1,No,3/3,3/3,Almost Exact Pair,agree,Almost Exact Pair
+25,HATBRIM / THEORY,HATBRIM,Casi,THEORY,No,3/3,3/3,Almost Exact Pair,agree,Almost Exact Pair
+26,HIGHSCHOOL / THURSDAY,HIGHSCHOOL,No,THURSDAY,No,3/3,3/3,Exact Pair,"Almost Extact Pair - different handhsape,""HS"" and ""TH""",Almost Exact Pair
+27,HONGKONG / WOLF,HONGKONG,Casi,WOLF,No,3/3,3/3,Almost Exact Pair,agree,Almost Exact Pair
+28,JOIN / QUIT,JOIN,No,QUIT,No,3/3,3/3,Almost Exact Pair,It could be Extact Pair. The sign for 'Join' can use the same non dominat handshape as 'Quit'.,Exact Pair
+29,NOTATHING / OVERLOOK,NOTATHING,Casi,OVERLOOK,No,3/3,3/3,Almost Exact Pair,Should be Extact Pair,Exact Pair
+31,POP4 / SUMMARIZE,POP4,No,SUMMARIZE,No,3/3,3/3,Exact Pair,Almost Exact Pair?  Different movement: 'POP' (Bomb) sign with wigglng fingers.,Almost Exact Pair
+32,SHOES / SOFA,SHOES,No,SOFA,No,3/3,3/3,Almost Exact Pair,agree slightly.' Sofa' - a single movement. 'Shoes' - twice movement,Almost Exact Pair
+33,SIDEBURNS / SMILE1,SIDEBURNS,No,SMILE1,No,3/3,3/3,Almost Exact Pair,agree,Almost Exact Pair
+34,SUNRISE / SUNSET,SUNRISE,No,SUNSET,No,3/3,3/3,Exact Pair,agree - both sign can have the same handshape.,Exact Pair
+35,TAN / TEENAGER,TAN,No,TEENAGER,No,3/3,3/3,Exact Pair,agree slightly   - different movement - dual-location taps and slide  movements,Exact Pair
+36,ALLGONE / FOND,ALLGONE,No,FOND,No,2/3,3/3,Almost Exact Pair,agree,Almost Exact Pair
+37,ALONE / OFFEND,ALONE,No,OFFEND,No,2/3,3/3,Almost Exact Pair,agree,Almost Exact Pair
+39,BOOTS2 / FLOOR,BOOTS2,No,FLOOR,No,3/3,2/3,Almost Exact Pair,agree,Almost Exact Pair
+40,BORROW / LEND,BORROW,No,LEND,No,3/3,2/3,Exact Pair,agree,Exact Pair
+42,CRUMPLE / WITHOUT ⚠️,CRUMPLE,No,WITHOUT ⚠️,No,3/3,2/3,Exact Pair,agree,Exact Pair
+47,JACKET3 / STRETCH1 ⚠️,JACKET3,No,STRETCH1 ⚠️,No,3/3,2/3,Exact Pair,agree slighty - slighty different location,Exact Pair
+49,PINEAPPLE2 / STRAWBERRY4,PINEAPPLE2,No,STRAWBERRY4,No,2/3,3/3,Almost Exact Pair,Agree but we sign 'Pineaple' differently than the signer does (I think the sign is incrrect for Pineapple).,Almost Exact Pair
+50,SHORTWORD / VERY,SHORTWORD,No,VERY,No,3/3,2/3,Almost Exact Pair,agree,Almost Exact Pair
+54,CANNOT / KICK1,CANNOT,No,KICK1,Simétrico,2/3,2/3,Exact Pair,agree but we sign 'Kick' differently than the signer does.,Exact Pair
+57,ONCE / WHAT1,ONCE,No,WHAT1,No,2/3,2/3,Exact Pair,agree,Exact Pair
+58,SEND / TAKE,SEND,No,TAKE,No,2/3,2/3,Exact Pair,agree,Exact Pair

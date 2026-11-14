@@ -1,0 +1,46 @@
+# Secrets: copy .env.example to .env and keep it local
+.env
+.env.*
+!.env.example
+
+# Data, checkpoints and run outputs never enter git (see .env.example: PIB_DATA_ROOT / PIB_OUTPUT_ROOT)
+/data/external/
+/outputs/*
+!/outputs/README.md
+*.hdf5
+*.h5
+*.npz
+*.npy
+*.parquet
+*.pth
+*.pt
+*.ckpt
+*.safetensors
+*.onnx
+*.mp4
+*.avi
+*.webm
+
+# Experiment tracking
+wandb/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+.venv*/
+venv/
+
+# Figures written by inference/ (outputs, not source)
+inference/figures/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store

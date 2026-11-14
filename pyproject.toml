@@ -1,0 +1,84 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "playbackward"
+version = "1.0.0"
+description = "Play It Backward: Do Sign Language Recognizers Read the Direction of Time? -- the reversal test, ASL-Citizen-Rev38 and the four training objectives."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [
+    { name = "Cristian Lazo Quispe", email = "clazoq@uni.pe" },
+    { name = "Marieth Franciss Perez Zevallos" },
+    { name = "Alytza Thalía Cano Rodríguez" },
+    { name = "Larry Umberger" },
+    { name = "Gissella Bejarano" },
+]
+keywords = ["sign language recognition", "time reversal", "temporal reasoning", "ASL-Citizen", "evaluation"]
+classifiers = [
+    "Programming Language :: Python :: 3.12",
+    "License :: OSI Approved :: MIT License",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+# `import playbackward` must work with numpy alone. torch is a training dependency, not an import
+# dependency: the pair instrument, the reversal operator and the loss reference all
+# run on CPU with numpy, so QA and data work never wait on a CUDA stack. See src/playbackward/__init__.py.
+dependencies = [
+    "numpy>=1.26",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+# The pose HDF5s, the split CSVs and the readers.
+data = ["h5py>=3.10", "pandas>=2.1"]
+# Training and evaluation. transformers and decord serve the VideoMAE host; mediapipe the published
+# ST-GCN's input; python-dotenv reads .env. Function-local imports only.
+train = ["torch>=2.2", "torchvision", "wandb", "python-dotenv>=1.0", "transformers>=4.40", "decord==0.6.0",
+         "opencv-python", "mediapipe", "huggingface_hub>=0.23"]
+dev = ["pytest>=8.0", "ruff>=0.5"]
+# inference/: run a pose model on one clip and draw figures.
+inference = ["torch>=2.2", "h5py>=3.10", "matplotlib>=3.8", "opencv-python"]
+# scripts/download_checkpoints.py: checkpoints and readouts from the Hugging Face model repository.
+hf = ["huggingface_hub>=0.23", "python-dotenv>=1.0"]
+# scripts/data/extract_pose96.py: 96-point RTMPose whole-body pose from videos (use onnxruntime-gpu on CUDA).
+pose = ["rtmlib>=0.0.13", "onnxruntime>=1.17", "opencv-python>=4.8", "h5py>=3.10"]
+
+[project.urls]
+Homepage = "https://cristianlazoquispe.github.io/play-it-backward/"
+Repository = "https://github.com/CristianLazoQuispe/play-it-backward"
+Models = "https://huggingface.co/CristianLazoQuispe/play-it-backward-models"
+Dataset = "https://huggingface.co/datasets/CristianLazoQuispe/ASL-Citizen-Rev38"
+Demo = "https://huggingface.co/spaces/CristianLazoQuispe/play-it-backward"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "assets: reads the real datasets under PIB_DATA_ROOT; skipped automatically when they are absent",
+]
+
+[tool.ruff]
+line-length = 110
+
+# The rule set is pinned rather than left to ruff's default so `ruff check` gives the same verdict
+# for everyone, whatever version or ambient config a contributor's environment supplies.
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+# The vendored pipeline is not linted. It is copied code (THIRD_PARTY.md), and reformatting it to our
+# conventions would reintroduce the "our version differs from theirs" ambiguity that copying it
+# exists to remove. See src/playbackward/slr/__init__.py.
+[tool.ruff.lint.per-file-ignores]
+"src/playbackward/slr/**" = ["ALL"]
+"src/playbackward/models/slr/**" = ["ALL"]
+# The same for a folder host's architecture (hosts/<name>/model.py), copied from its own repository;
+# its adapter.py is ours and is linted (hosts/README.md).
+"hosts/*/model.py" = ["ALL"]
+# The Space's inference copies of the vendored TGCN and GCN-BERT architectures.
+"hf/space/pose_tgcn.py" = ["ALL"]
+"hf/space/gcn_bert.py" = ["ALL"]

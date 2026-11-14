@@ -1,0 +1,16 @@
+# The 12 graded pairs of the annotators' sheet that the reviewer did not confirm as
+# pairs. `drop_reason` is the reviewer's own feedback
+# (data/pairs/reviewer_drop_reasons.csv), cleaned for typos; nothing is invented.
+source_row,gloss_a,gloss_b,grade_annotators,drop_reason
+3,ANALYZE,VALUE,almost,"Analyze uses two different handshapes, V and bent-V; the two signs also have different movement"
+7,BRAVE,MICROWAVE,exact,the signs have different palm orientation and location
+8,BREAK,PARALLEL,almost,different handshape and movement; Parallel moves forward
+21,FIGHT,POP1,exact,movement differs; Pop is a single movement
+38,BIG,LEAGUE,almost,"different handshape, palm orientation and movement"
+41,CANCER1,GLOVES4,exact,different movement; Cancer's curled-5 claw-like handshape mimics an eating motion
+46,HELICOPTER3,PARACHUTE2,exact,different movement; Helicopter's hand flutters to mimic spinning rotor blades
+51,SPILL1,WEDDING,exact,"Wedding ends with hands clasped/interlocked together, representing union"
+52,SWEET,WARM,almost,Warm uses two different handshapes
+53,AGENCY,TRY,almost,different movement
+55,ECLIPSE,IMAGINE2,almost,both signs have different handshape; Imagine uses two different handshapes
+56,MAGIC,SAUSAGE,exact,disagree; Magic has a circular movement

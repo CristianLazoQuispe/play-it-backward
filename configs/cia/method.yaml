@@ -1,0 +1,16 @@
+# Hyperparameters of the auxiliary ranking term for the RGB arms. Schema: playbackward.config.MethodConfig.
+#
+# gamma, tau and lambda_aux are the values of configs/asl/method.yaml, unchanged: they were fixed
+# before any result was seen (paper Sec. 3.2) and are not re-tuned per corpus. CiA publishes train
+# and validation only, and validation is what the per-group probes are scored on.
+gamma: 0.2
+tau: 0.1
+lambda_aux: 0.1
+
+# Required by the schema, read by no trainer: every VideoMAE-B run, on ASL-Citizen and on CiA, reads
+# 32 frames (RECIPE in scripts/train/train_video.py; the `_full16` tag of the ASL-Citizen runs is
+# historical).
+num_frames: 16
+
+# The CiA runs use seed 379 only.
+seed: 379

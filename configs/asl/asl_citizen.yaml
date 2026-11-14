@@ -1,0 +1,34 @@
+# ASL-Citizen: where the corpus, its pose and the run outputs live. Schema: playbackward.config.DataConfig.
+# Paths only, relative to two environment variables (set them in .env, see .env.example):
+#   PIB_DATA_ROOT    the data you obtained yourself (default <repo>/data/external)
+#   PIB_OUTPUT_ROOT  everything a run writes          (default <repo>/outputs)
+# Every script and reader takes its default from this file (`playbackward.config.asl_citizen()`).
+dataset: asl_citizen
+pose_layout: points96
+
+# The official release from Microsoft Research, unzipped under PIB_DATA_ROOT
+# (ASL_Citizen/{splits,videos}/ and ASL_Citizen_metadata.csv).
+splits_dir: ${PIB_DATA_ROOT}/ASL_Citizen/splits
+video_dir: ${PIB_DATA_ROOT}/ASL_Citizen/videos
+metadata_csv: ${PIB_DATA_ROOT}/ASL_Citizen/ASL_Citizen_metadata.csv
+
+# The 96-point pose HDF5s every pose host trains and reads on (`ASLCitizen2731_96-{Train,Val,Test}.hdf5`):
+# RTMPose/RTMW whole-body keypoints (rtmlib Wholebody, mode='performance', kpt_thr 2.5), the pose
+# released with the WholeBodyPose framework (Lazo-Quispe et al., ICMV 2025).
+# scripts/data/extract_pose96.py reproduces it from the videos.
+pose96_split_dir: ${PIB_DATA_ROOT}/pose96
+# Third-party code and published checkpoints (configs/assets.yaml), and the MediaPipe Holistic pose
+# of the test clips that the published ST-GCN reads (scripts/data/extract_mediapipe_holistic.py).
+cache_dir: ${PIB_DATA_ROOT}/cache
+# Where every run writes its records, checkpoints and dumps (runs_slr/, runs_video/, runs_external/,
+# probe/, logs/).
+outputs_dir: ${PIB_OUTPUT_ROOT}
+
+split_files:
+  train: train.csv
+  val: val.csv
+  test: test.csv
+
+# Column in the official split CSVs that identifies the signer: the unit of the leakage check and
+# the bootstrap unit for ASL results (docs/paper/protocol.md § Statistics).
+subject_field: Participant ID

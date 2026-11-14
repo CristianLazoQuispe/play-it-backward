@@ -1,0 +1,14 @@
+# Hyperparameters of the auxiliary ranking term (docs/paper/protocol.md § Notation). Schema:
+# playbackward.config.MethodConfig. A change here is a change to the experiment.
+#
+# gamma (margin), tau (softness) and lambda_aux (weight) were fixed before any result was seen, as
+# the paper states (Sec. 3.2); they were not tuned, on validation or on test, and never per pair
+# family. scripts/train/train_slr.py takes the same values as its CLI defaults
+# (tests/test_arms.py keeps the two from drifting).
+gamma: 0.2
+tau: 0.1
+lambda_aux: 0.1
+# Required by the schema, read by no pose trainer: PocketSign reads up to 300 frames per clip and
+# TGCN / GCN-BERT resample to 50 (src/playbackward/slr/dataloader.py).
+num_frames: 64
+seed: 379

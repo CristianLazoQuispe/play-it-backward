@@ -1,0 +1,59 @@
+cff-version: 1.2.0
+message: "If you use this code or the ASL-Citizen-Rev38 annotation layer, please cite the paper below."
+title: "Play It Backward: Do Sign Language Recognizers Read the Direction of Time?"
+type: software
+license: MIT
+repository-code: "https://github.com/CristianLazoQuispe/play-it-backward"
+url: "https://cristianlazoquispe.github.io/play-it-backward/"
+keywords:
+  - sign language recognition
+  - temporal reasoning
+  - time reversal
+  - ASL-Citizen
+  - evaluation
+authors:
+  - family-names: "Lazo Quispe"
+    given-names: "Cristian"
+    affiliation: "Universidad Nacional de Ingeniería, Peru"
+    email: "clazoq@uni.pe"
+  - family-names: "Perez Zevallos"
+    given-names: "Marieth Franciss"
+    affiliation: "Universidad Nacional del Centro del Perú, Peru"
+  - family-names: "Cano Rodríguez"
+    given-names: "Alytza Thalía"
+    affiliation: "Universidad Nacional de Ingeniería, Peru"
+  - family-names: "Umberger"
+    given-names: "Larry"
+    affiliation: "Baylor University, USA"
+  - family-names: "Bejarano"
+    given-names: "Gissella"
+    affiliation: "Marist College, USA"
+preferred-citation:
+  type: conference-paper
+  title: "Play It Backward: Do Sign Language Recognizers Read the Direction of Time?"
+  authors:
+    - family-names: "Lazo Quispe"
+      given-names: "Cristian"
+      affiliation: "Universidad Nacional de Ingeniería, Peru"
+    - family-names: "Perez Zevallos"
+      given-names: "Marieth Franciss"
+      affiliation: "Universidad Nacional del Centro del Perú, Peru"
+    - family-names: "Cano Rodríguez"
+      given-names: "Alytza Thalía"
+      affiliation: "Universidad Nacional de Ingeniería, Peru"
+    - family-names: "Umberger"
+      given-names: "Larry"
+      affiliation: "Baylor University, USA"
+    - family-names: "Bejarano"
+      given-names: "Gissella"
+      affiliation: "Marist College, USA"
+  collection-title: "Proceedings of the 22nd International Conference on Computer Vision Theory and Applications (VISAPP 2027)"
+  conference:
+    name: "VISAPP 2027"
+  publisher:
+    name: "SCITEPRESS"
+  year: 2027
+  # TODO(camera-ready): the paper is under review; confirm the venue on acceptance.
+  # TODO(camera-ready): add `doi:` once SCITEPRESS assigns it.
+  # TODO(camera-ready): add `start:` / `end:` page numbers and `volume:`.
+  # TODO(camera-ready): confirm the conference edition number in `collection-title`.

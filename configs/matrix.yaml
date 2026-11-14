@@ -1,0 +1,91 @@
+# The experiment matrix of "Play It Backward": every cell is a trained or published model the paper
+# reports on ASL-Citizen (2,731 glosses) and on Chirality in Action. scripts/experiment_board.py
+# expands it to cells, prints the command of each one, and reads each one's status from the records
+# under PIB_OUTPUT_ROOT (--summary). Paths are relative to PIB_OUTPUT_ROOT; data paths come from
+# configs/asl/asl_citizen.yaml, so no command here names a machine path.
+#
+# Arms are the matched family {M0 CE, M4s +reverse, M25 +shuffle, M26 +invariance} on every host.
+# Seeds are in queue order: 379 (every 2,731-gloss number of the paper), then 500 and 42 (extra runs,
+# not reported in the paper; released under supplementary/ on Hugging Face).
+
+seeds: [379, 500, 42]
+gpus: [0]
+python: python
+
+families:
+  pose:
+    trainer: scripts/train/train_slr.py
+    runs_dir: runs_slr
+    stem: "{arm}_{host}_{dataset}_seed{seed}{tag}"
+    done_file: "{stem}.json"
+    partial_file: "{stem}_best.pth"
+    log: "logs/pose2731_{host}_{arm}_s{seed}.log"
+    hosts: [signert, spoter, pose_tgcn_v2, gcn_bert]
+    arms: [M0, M4s, M25, M26]
+    # SPOTER is permutation-invariant by construction, so every temporal negative is null on it; its
+    # three auxiliary arms ran at seed 379 only. At 2,731 glosses its CE reference did not train to a
+    # usable accuracy: these cells are kept as a record, not reported in the paper, and not released.
+    seeds_by_host_arm:
+      spoter: {M4s: [379], M25: [379], M26: [379]}
+    corpora:
+      asl2731:
+        dataset: ASLCitizen2731
+        tag: _rerun
+        priority: 1
+        args: "--model {host} --dataset {dataset} --num-classes 2731 --epochs 200 --batch-size 64 --num-workers 16 --wandb"
+
+  video:
+    trainer: scripts/train/train_video.py
+    runs_dir: runs_video
+    stem: "{arm}_{host}_{dataset}_seed{seed}{tag}"
+    done_file: "{stem}_report.json"
+    partial_file: "{stem}_best.pth"
+    log: "logs/video2731_{arm}_{short_host}_s{seed}.log"
+    hosts: [videomae_base]
+    arms: [M0, M4s, M25, M26]
+    host_args:
+      videomae_base: "--frames 32 --batch 8 --accum-steps 2 --lr 1e-4"
+    corpora:
+      asl2731:
+        dataset: ASLCitizen2731
+        tag: _full16
+        priority: 2
+        args: "--model {host} --dataset {dataset} --epochs 500 --cosine-epochs 500 --early-stopping 20 --workers 12 --wandb"
+      # The CiA fine-tune runs at seed 379 only. `--manifest` reads configs/cia/{name}.yaml; classes are
+      # chiral group x polarity; the trainer names the run cia_{name}, so these commands carry no --dataset.
+      cia_ssv2:
+        dataset: cia_ssv2
+        tag: _cia
+        seeds: [379]
+        log: "logs/videocia_ssv2_{arm}_{short_host}_s{seed}.log"
+        priority: 4
+        args: "--model {host} --manifest ssv2 --epochs 500 --cosine-epochs 500 --early-stopping 20 --workers 12 --wandb"
+      cia_charades:
+        dataset: cia_charades
+        tag: _cia
+        seeds: [379]
+        log: "logs/videocia_charades_{arm}_{short_host}_s{seed}.log"
+        priority: 4
+        args: "--model {host} --manifest charades --epochs 500 --cosine-epochs 500 --early-stopping 20 --workers 12 --wandb"
+      cia_epic:
+        dataset: cia_epic
+        tag: _cia
+        seeds: [379]
+        log: "logs/videocia_epic_{arm}_{short_host}_s{seed}.log"
+        priority: 4
+        args: "--model {host} --manifest epic --epochs 500 --cosine-epochs 500 --early-stopping 20 --workers 12 --wandb"
+
+  external:
+    # Published checkpoints read with the test, never trained here. One cell per host; seed 0.
+    trainer: scripts/eval/eval_external_checkpoint.py
+    runs_dir: runs_external
+    stem: "{host}_{arm}_{dataset}_seed{seed}_ext"
+    done_file: "{stem}_test_record.json"
+    partial_file: null
+    log: "logs/external_{short_host_lower}_test.log"
+    hosts: [I3D, STGCN]
+    arms: [official]
+    seeds: [0]
+    corpora:
+      asl2731: {dataset: ASLCitizen2731, priority: 0, args: "--host {host_key} --split Test --allow-test"}
+    host_key: {I3D: i3d_asl_citizen, STGCN: stgcn_asl_citizen}

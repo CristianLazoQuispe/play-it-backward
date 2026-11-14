@@ -1,0 +1,18 @@
+# CiA / Charades, one of the three corpora of the video fine-tune. Schema: playbackward.config.VideoDataConfig.
+dataset: charades
+
+# Charades clips are time spans inside a shared recording (several chiral clips per .mp4). Nothing is
+# pre-cut: the span is read straight from the source, because a re-encode changes the frame count and
+# lands linspace on different timestamps.
+clip_dir: ${PIB_DATA_ROOT}/cache/clips/charades
+
+# The authors' published splits (bpiyush/chirality-in-action, MIT): group membership and polarity live
+# only here, and `playbackward.datasets.cia.clip_list` builds the classes (chiral group x polarity) from them.
+splits_dir: ${PIB_DATA_ROOT}/cache/raw/cia_splits
+
+# Required by the schema (VideoDataConfig); train_video.py does not read it: the CiA runs read 32
+# frames per clip (RECIPE in scripts/train/train_video.py).
+num_frames: 16
+
+# Charades publishes `subject` (the worker), so it carries the subject-level leakage check.
+subject_field: "subject"

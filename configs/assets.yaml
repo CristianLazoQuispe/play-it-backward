@@ -1,0 +1,180 @@
+# The asset registry: every external dataset, code base and checkpoint this repository reads, with
+# its source, licence, pinned version, checksum (when known) and where the code expects it. Nothing
+# here is redistributed by this repository. Nothing in the code reads this file; it is documentation
+# kept next to the configs so a version bump is a reviewed diff.
+#
+# local_destination is relative to the two roots set in .env (see .env.example):
+#   ${PIB_DATA_ROOT}    the data and third-party code you obtain yourself
+#   ${PIB_OUTPUT_ROOT}  what the runs write
+#
+# access:
+#   MANUAL     released through a form, an agreement or a licence a person must accept; do it yourself
+#   DIRECT     a public URL, a git repository or a Hugging Face repository
+#
+# expected_size is in bytes (null when unknown); sha256 null means no published checksum.
+
+assets:
+  - asset_id: asl_citizen_videos
+    dataset_or_model: ASL Citizen (83,399 clips, 2,731 signs, 52 Deaf/HoH signers)
+    official_source: https://www.microsoft.com/en-us/research/project/asl-citizen/dataset-description/
+    license_or_terms: Microsoft Research ASL Citizen dataset terms (not redistributed here)
+    access: MANUAL
+    expected_size: 49603897880
+    version_or_commit: public release (2023)
+    sha256: null
+    local_destination: ${PIB_DATA_ROOT}/ASL_Citizen/videos
+    smoke_test: "count *.mp4 == 83399"
+
+  - asset_id: asl_citizen_splits
+    dataset_or_model: ASL Citizen official splits + metadata
+    official_source: https://www.microsoft.com/en-us/research/project/asl-citizen/dataset-description/
+    license_or_terms: same as asl_citizen_videos
+    access: MANUAL
+    expected_size: 4134820
+    version_or_commit: public release (2023)
+    sha256: null
+    local_destination: ${PIB_DATA_ROOT}/ASL_Citizen/splits
+    smoke_test: "train/val/test csv rows 40154/10304/32941, column 'Participant ID' present"
+    notes: Participant ID is the unit for stratification and for the leakage check (signer-disjoint).
+
+  - asset_id: asl_pose_96
+    dataset_or_model: ASL-Citizen 96-keypoint whole-body pose (RTMPose/RTMW), one HDF5 per split
+    official_source: >-
+      released with the WholeBodyPose framework (Lazo-Quispe et al., ICMV 2025);
+      reproduced from the videos by scripts/data/extract_pose96.py
+    license_or_terms: derivative of ASL-Citizen; same terms (not redistributed here)
+    access: DIRECT
+    expected_size: null
+    version_or_commit: rtmlib Wholebody(mode='performance'), kpt_thr 2.5, COCO-WholeBody 133 -> points96
+    sha256: null
+    local_destination: ${PIB_DATA_ROOT}/pose96
+    smoke_test: "ASLCitizen2731_96-Train.hdf5 opens; V == 96"
+    notes: >
+      pose_layout=points96, defined by data/layouts/points_96.csv (96 joints x 2 coordinates,
+      normalised to the frame). The 133-point COCO-WholeBody output of RTMW is cut to 96 points;
+      WLASL100 and ASL-Citizen-100 (appendix tables) use the same layout. The rtmlib release and ONNX
+      files of the original extraction were not recorded; a re-extraction with extract_pose96.py
+      agreed with the released HDF5 on 99.93% of the detected points of a test clip (mean absolute
+      difference 5e-4), close to but not byte-identical with the pose the checkpoints were trained on.
+
+  - asset_id: cia_splits
+    dataset_or_model: Chirality in Action -- the authors' chiral groups and train/validation splits
+    official_source: https://huggingface.co/datasets/bpiyush/chirality-in-action
+    license_or_terms: MIT
+    access: DIRECT
+    expected_size: 12260651
+    version_or_commit: 56257897b465b7bd31913ccfcac7c23589ada9f7
+    sha256: null
+    local_destination: ${PIB_DATA_ROOT}/cache/raw/cia_splits
+    download_command: hf://datasets/bpiyush/chirality-in-action
+    smoke_test: "15 files; group and row counts match the CiA paper's Tab. 7"
+    notes: >-
+      The authors publish the chiral pairs; they are not reconstructed here. Groups 16/66/28 and
+      train rows 12216/24101/16018 match the paper's Tab. 7, as do SSv2 and Charades validation
+      (1430/5498). EPIC validation is 3109 rows here against the 3108 printed in Tab. 7.
+
+  - asset_id: ssv2
+    dataset_or_model: Something-Something v2 (220,847 clips; carries 16 of the CiA chiral groups)
+    official_source: https://www.qualcomm.com/developer/software/something-something-v-2-dataset
+    license_or_terms: Qualcomm/20BN research licence, accepted at the official source
+    access: MANUAL
+    expected_size: 19476931015
+    version_or_commit: official release (20 parts, 20bn-something-something-v2-{00..19})
+    sha256: null
+    local_destination: ${PIB_DATA_ROOT}/cache/clips/ssv2
+    smoke_test: "concatenated tar extracts to {id}.webm"
+
+  - asset_id: charades
+    dataset_or_model: Charades 480p (9,848 videos; carries 28 CiA chiral groups)
+    official_source: https://prior.allenai.org/projects/charades
+    license_or_terms: Charades non-commercial research licence
+    access: DIRECT
+    expected_size: 16339546574
+    version_or_commit: Charades_v1_480
+    sha256: null
+    local_destination: ${PIB_DATA_ROOT}/cache/clips/charades
+    download_command: https://ai2-public-datasets.s3-us-west-2.amazonaws.com/charades/Charades_v1_480.zip
+    smoke_test: "9,848 clips extracted"
+    notes: 480p rather than the original resolution because the hosts resize to 224 anyway. The CiA
+      CSVs are self-contained, so the Charades annotation zip is not needed.
+
+  - asset_id: epic_kitchens_video
+    dataset_or_model: EPIC-KITCHENS-100, the 621 videos CiA references (256p re-encode)
+    official_source: https://epic-kitchens.github.io/
+    license_or_terms: CC BY-NC 4.0
+    access: DIRECT
+    expected_size: 38977524139
+    version_or_commit: 256p re-encode of the official videos
+    sha256: null
+    local_destination: ${PIB_DATA_ROOT}/cache/clips/epic
+    smoke_test: "*.MP4 under videos/; decord reads [start_sec, stop_sec] of P01_11.MP4"
+    notes: >-
+      Clips are read as [start_sec, stop_sec] spans of the full videos. Videos that decord cannot
+      open, or that end before a CSV span starts, are moved to videos/corrupt/ and their rows are
+      dropped; every run's report.json lists the dropped clip names. In the paper's runs 26 of the
+      621 videos were unusable (1,137 of 24,101 train rows and 20 of 3,109 validation rows), with
+      all 132 classes present on both splits. EPIC's split is not participant-disjoint.
+
+  - asset_id: asl_citizen_code
+    dataset_or_model: "microsoft/ASL-citizen-code -- the official I3D and ST-GCN baseline code: loaders,
+      frame sampling, MediaPipe Holistic extraction (`ST-GCN/pose.py`), test scripts"
+    official_source: https://github.com/microsoft/ASL-citizen-code
+    license_or_terms: MIT
+    access: DIRECT
+    expected_size: 251879
+    version_or_commit: 17f0148b00ef87a5957ec103da8d10bd8eb1fa23
+    sha256: null
+    local_destination: ${PIB_DATA_ROOT}/cache/sota/asl_citizen_code
+    download_command: git+https://github.com/microsoft/ASL-citizen-code
+    smoke_test: "I3D/aslcitizen_dataset.py, I3D/pytorch_i3d.py, ST-GCN/pose.py and ST-GCN/architecture/st_gcn.py present"
+    notes: >
+      Imported at run time (nothing copied) by scripts/eval/eval_external_checkpoint.py and by the
+      trainable folder host hosts/stgcn/adapter.py. The I3D takes 64 frames centred with a
+      frameskip, 256 -> 224 crop; the ST-GCN takes MediaPipe Holistic (27 nodes, 128 frames,
+      shoulder normalisation). Reversal and block shuffle are applied to the raw clip BEFORE either
+      loader, so their padding and sampling are properties of the host under test.
+
+  - asset_id: asl_citizen_i3d_weights
+    dataset_or_model: I3D fine-tuned on ASL Citizen, all 2,731 glosses (published test top-1 63.10)
+    official_source: https://github.com/microsoft/ASL-citizen-code/releases/tag/checkpoints_v1
+    license_or_terms: MIT, per the repository
+    access: DIRECT
+    expected_size: 56382633
+    version_or_commit: checkpoints_v1
+    sha256: 42c5349f95595fac79af77a902584510da92290e802903f3c96c4689a4b19a48
+    local_destination: ${PIB_DATA_ROOT}/cache/checkpoints/asl_citizen
+    download_command: https://github.com/microsoft/ASL-citizen-code/releases/download/checkpoints_v1/ASL_citizen_I3D_weights.zip
+    smoke_test: "forward top-1 on the official test split within 1 point of 63.10 (measured 0.6308)"
+
+  - asset_id: asl_citizen_stgcn_weights
+    dataset_or_model: ST-GCN on MediaPipe Holistic pose, ASL Citizen, 2,731 glosses (published test top-1 59.52)
+    official_source: https://github.com/microsoft/ASL-citizen-code/releases/tag/checkpoints_v1
+    license_or_terms: MIT, per the repository
+    access: DIRECT
+    expected_size: 28885375
+    version_or_commit: checkpoints_v1
+    sha256: 4b52578ed24ed975756c6447c56ba9bb90576eb302518c9b3aef955bfb20eb01
+    local_destination: ${PIB_DATA_ROOT}/cache/checkpoints/asl_citizen_stgcn
+    download_command: https://github.com/microsoft/ASL-citizen-code/releases/download/checkpoints_v1/ASL_citizen_stgcn_weights.zip
+    smoke_test: "forward top-1 on the official test split within 1 point of 59.52 (measured 0.5943)"
+    notes: >
+      Its input is MediaPipe Holistic, the authors' choice; keypoints of the TEST split are
+      extracted with scripts/data/extract_mediapipe_holistic.py (the authors' own `pose.py`) into
+      ${PIB_DATA_ROOT}/cache/pose/mediapipe_holistic/test/.
+
+  - asset_id: signclip_asl_citizen_weights
+    dataset_or_model: SignCLIP fine-tuned on ASL Citizen by its authors, all 2,731 glosses (video-to-text retrieval, test top-1 0.46 in their Table 5)
+    official_source: https://drive.google.com/drive/folders/10q7FxPlicrfwZn7_FgtNqKFDiAJi6CTc (file asl_citizen_finetune_checkpoint_best.pt); code https://github.com/J22Melody/fairseq/tree/main/examples/MMPT; paper arXiv 2407.01264 (EMNLP 2024)
+    license_or_terms: "code: MIT (fork of fairseq); weights: no licence stated by the authors"
+    access: DIRECT
+    expected_size: 2612376249
+    version_or_commit: fairseq fork a819944093876443119f294a2c50c663cecd65b0 (code); checkpoint file dated 2024-08-28
+    sha256: 250ad5ad99745db9e403f52bbb388f66b0121301e30fda2233c0a3d464af71df
+    local_destination: ${PIB_DATA_ROOT}/cache/checkpoints/signclip
+    download_command: gdown "https://drive.google.com/uc?id=166aUSU5HkrMlpCkMNQF_rBLymX56P3fn" -O asl_citizen_finetune_checkpoint_best.pt
+    smoke_test: "forward top-1 on the official test split within 1 point of 46 (SignCLIP paper, Table 5)"
+    notes: >
+      The answer for a clip is the gloss whose text `<en> <ase> GLOSS` (uppercase, variant digit
+      kept) has the largest dot product with the clip embedding; prompt and similarity were chosen
+      on Val. Input is MediaPipe Holistic with z (203 keypoints, 609 features per frame), extracted
+      with pose-format 0.9.0 `video_to_pose`. Read by scripts/eval/dump_signclip.py.

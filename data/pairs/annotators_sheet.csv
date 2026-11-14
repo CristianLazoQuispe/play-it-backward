@@ -1,0 +1,65 @@
+# The annotators' 50 candidate reversal pairs, graded in consensus by the two annotators (exported
+# from the annotation workbook; column headers kept in the original Spanish, see data/pairs/README.md).
+# The two `acuerdo` columns are the agreement between the three generator seeds (k/3), not between
+# annotators. Read by scripts/data/build_pairs_final.py.
+,,,,,,,,,
+,,,,,,,,,
+#,par,par,Simetria en el tiempo,par,Simetria en el tiempo,acuerdo A→B,acuerdo B→A,Tipo de Par,
+1,ADOPT / DROP,ADOPT,Casi,DROP,Casi,3/3,3/3,Par Casi Exacto,
+2,ALPHABET / BUS,ALPHABET,No,BUS,No,3/3,3/3,Consultar,Posiblemente no son pares 
+3,ANALYZE / VALUE,ANALYZE,No,VALUE,No,3/3,3/3,Par Casi Exacto,
+4,AUNT / YESTERDAY,AUNT,Casi,YESTERDAY,No,3/3,3/3,Consultar,Posiblemente no son pares 
+5,AWAKE / CLOSEEYES,AWAKE,No,CLOSEEYES,No,3/3,3/3,Par Exacto ,
+6,BAD / WHITEPERSON,BAD,No,WHITEPERSON,No,3/3,3/3,Consultar,Posiblemente no son pares 
+7,BRAVE / MICROWAVE ⚠️,BRAVE,No,MICROWAVE ⚠️,No,3/3,3/3,Par Exacto ,
+8,BREAK / PARALLEL,BREAK,No,PARALLEL,No,3/3,3/3,Par Casi Exacto,
+9,BRING / CARRY,BRING,No,CARRY,No,3/3,3/3,Par Exacto ,
+10,CASTLE4 / HOUSE,CASTLE4,Casi,HOUSE,No,3/3,3/3,Par Casi Exacto,
+11,CEREAL / DRY,CEREAL,No,DRY,No,3/3,3/3,Par Exacto ,
+12,CONFIDENT / EXPRESS,CONFIDENT,No,EXPRESS,No,3/3,3/3,Par Exacto ,
+13,DECLINE / IMPROVE,DECLINE,No,IMPROVE,No,3/3,3/3,Par Casi Exacto,
+14,DEMAND1 / SHOW,DEMAND1,No,SHOW,No,3/3,3/3,Par Exacto ,
+15,DEMOTE / PROMOTE,DEMOTE,No,PROMOTE,No,3/3,3/3,Par Exacto ,
+16,DOLPHIN3 / FLOAT3,DOLPHIN3,No,FLOAT3,No,3/3,3/3,Par Casi Exacto,
+17,DOWNSIZE1 / VLOG,DOWNSIZE1,No,VLOG,No,3/3,3/3,Par Exacto ,
+18,EMPHASIS / IMPRESS,EMPHASIS,No,IMPRESS,No,3/3,3/3,Par Exacto ,
+19,ERUPT1 / MISSING,ERUPT1,Simetrico,MISSING,No,3/3,3/3,Par Exacto ,
+20,FAULT / PREFER,FAULT,No,PREFER,No,3/3,3/3,Par Exacto ,
+21,FIGHT / POP1 ⚠️,FIGHT,No,POP1 ⚠️,No,3/3,3/3,Par Exacto ,
+22,FORM / IMPORTANT ⚠️,FORM,No,IMPORTANT ⚠️,No,3/3,3/3,Par Casi Exacto,
+23,GROWUP / SHORTPERSON,GROWUP,No,SHORTPERSON,No,3/3,3/3,Par Exacto ,
+24,HABIT / MOUNTAIN1,HABIT,No,MOUNTAIN1,No,3/3,3/3,Par Casi Exacto,
+25,HATBRIM / THEORY,HATBRIM,Casi,THEORY,No,3/3,3/3,Par Casi Exacto,
+26,HIGHSCHOOL / THURSDAY,HIGHSCHOOL,No,THURSDAY,No,3/3,3/3,Par Exacto ,
+27,HONGKONG / WOLF,HONGKONG,Casi,WOLF,No,3/3,3/3,Par Casi Exacto,
+28,JOIN / QUIT,JOIN,No,QUIT,No,3/3,3/3,Par Casi Exacto,
+29,NOTATHING / OVERLOOK,NOTATHING,Casi,OVERLOOK,No,3/3,3/3,Par Casi Exacto,Algunos hacen con hoyo y otros hacencon casi palma 
+30,OPEN / VALLEY,OPEN,No,VALLEY,No,3/3,3/3,Consultar,Posiblemente no son pares 
+31,POP4 / SUMMARIZE,POP4,No,SUMMARIZE,No,3/3,3/3,Par Exacto ,
+32,SHOES / SOFA,SHOES,No,SOFA,No,3/3,3/3,Par Casi Exacto,
+33,SIDEBURNS / SMILE1,SIDEBURNS,No,SMILE1,No,3/3,3/3,Par Casi Exacto,
+34,SUNRISE / SUNSET,SUNRISE,No,SUNSET,No,3/3,3/3,Par Exacto ,
+35,TAN / TEENAGER,TAN,No,TEENAGER,No,3/3,3/3,Par Exacto ,
+36,ALLGONE / FOND,ALLGONE,No,FOND,No,2/3,3/3,Par Casi Exacto,
+37,ALONE / OFFEND,ALONE,No,OFFEND,No,2/3,3/3,Par Casi Exacto,
+38,BIG / LEAGUE,BIG,No,LEAGUE,No,3/3,2/3,Par Casi Exacto,
+39,BOOTS2 / FLOOR,BOOTS2,No,FLOOR,No,3/3,2/3,Par Casi Exacto,
+40,BORROW / LEND,BORROW,No,LEND,No,3/3,2/3,Par Exacto ,
+41,CANCER1 / GLOVES4,CANCER1,No,GLOVES4,No,2/3,3/3,Par Exacto ,
+42,CRUMPLE / WITHOUT ⚠️,CRUMPLE,No,WITHOUT ⚠️,No,3/3,2/3,Par Exacto ,
+43,DEVELOP2 / POLICY,DEVELOP2,No,POLICY,No,3/3,2/3,Consultar,Posiblemente no son pares 
+44,ESCALATOR / MUST,ESCALATOR,No,MUST,No,2/3,3/3,Consultar,Posiblemente no son pares 
+45,GIVEUP / SNOWSUIT ⚠️,GIVEUP,No,SNOWSUIT ⚠️,No,2/3,3/3,Consultar,Posiblemente no son pares 
+46,HELICOPTER3 / PARACHUTE2,HELICOPTER3,No,PARACHUTE2,No,2/3,3/3,Par Exacto ,
+47,JACKET3 / STRETCH1 ⚠️,JACKET3,No,STRETCH1 ⚠️,No,3/3,2/3,Par Exacto ,
+48,LEMON1 / LUCK,LEMON1,No,LUCK,No,3/3,2/3,Consultar No tiene par,**No eran Simétricos (van de adentro hacia afuera)
+49,PINEAPPLE2 / STRAWBERRY4,PINEAPPLE2,No,STRAWBERRY4,No,2/3,3/3,Par Casi Exacto,
+50,SHORTWORD / VERY,SHORTWORD,No,VERY,No,3/3,2/3,Par Casi Exacto,
+51,SPILL1 / WEDDING,SPILL1,No,WEDDING,No,3/3,2/3,Par Exacto ,**Reviasr simetría del wedding
+52,SWEET / WARM,SWEET,No,WARM,No,2/3,3/3,Par Casi Exacto,
+53,AGENCY / TRY,AGENCY,No,TRY,No,2/3,2/3,Par Casi Exacto,
+54,CANNOT / KICK1,CANNOT,No,KICK1,Simétrico,2/3,2/3,Par Exacto ,** Revisar
+55,ECLIPSE / IMAGINE2,ECLIPSE,No,IMAGINE2,No,2/3,2/3,Par Casi Exacto,
+56,MAGIC / SAUSAGE ⚠️,MAGIC,No,SAUSAGE ⚠️,No,2/3,2/3,Par Exacto ,
+57,ONCE / WHAT1,ONCE,No,WHAT1,No,2/3,2/3,Par Exacto ,
+58,SEND / TAKE,SEND,No,TAKE,No,2/3,2/3,Par Exacto ,

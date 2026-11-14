@@ -1,0 +1,18 @@
+# CiA / EPIC-Kitchens-100, one of the three corpora of the video fine-tune. Schema: playbackward.config.VideoDataConfig.
+dataset: epic
+
+# An EPIC clip is a [start_sec, stop_sec] span inside a shared recording (clip_id = narration_id). These
+# are the 256p re-encoded videos, recorded in configs/assets.yaml as the unofficial source they are; the
+# reader refuses a span that starts after the file ends instead of clamping it.
+clip_dir: ${PIB_DATA_ROOT}/cache/clips/epic/videos
+
+# The authors' published splits (bpiyush/chirality-in-action, MIT): group membership and polarity live
+# only here, and `playbackward.datasets.cia.clip_list` builds the classes (chiral group x polarity) from them.
+splits_dir: ${PIB_DATA_ROOT}/cache/raw/cia_splits
+
+# Required by the schema (VideoDataConfig); train_video.py does not read it: the CiA runs read 32
+# frames per clip (RECIPE in scripts/train/train_video.py).
+num_frames: 16
+
+# 34 participants, so the subject-level leakage check has a real grouping to compute on.
+subject_field: "participant_id"
