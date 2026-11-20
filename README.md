@@ -4,7 +4,7 @@
 
 **Cristian Lazo Quispe**<sup>1</sup> · **Marieth Franciss Perez Zevallos**<sup>2</sup> · **Alytza Thalía Cano Rodríguez**<sup>1</sup> · **Larry Umberger**<sup>3</sup> · **Gissella&nbsp;Bejarano**<sup>4</sup>
 
-<sup>1</sup>Universidad Nacional de Ingeniería, Peru · <sup>2</sup>Universidad Nacional del Centro del Perú, Peru · <sup>3</sup>Baylor University, USA · <sup>4</sup>Marist College, USA
+<sup>1</sup>Universidad Nacional de Ingeniería, Peru · <sup>2</sup>Universidad Nacional del Centro del Perú, Peru · <sup>3</sup>Baylor University, USA · <sup>4</sup>Marist University, USA
 
 *Under review*
 

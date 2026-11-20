@@ -299,4 +299,4 @@ If you use the 96-point pose, cite WholeBodyPose:
 Cristian Lazo Quispe (Universidad Nacional de Ingeniería, Peru; corresponding), Marieth Franciss Perez
 Zevallos (Universidad Nacional del Centro del Perú, Peru), Alytza Thalía Cano Rodríguez (Universidad
 Nacional de Ingeniería, Peru), Larry Umberger (Baylor University, USA), Gissella Bejarano (Marist
-College, USA).
+University, USA).

@@ -22,7 +22,7 @@ Demo for *Play It Backward: Do Sign Language Recognizers Read the Direction of T
 
 Cristian Lazo Quispe (Universidad Nacional de Ingeniería, Peru), Marieth Franciss Perez Zevallos
 (Universidad Nacional del Centro del Perú, Peru), Alytza Thalía Cano Rodríguez (Universidad Nacional
-de Ingeniería, Peru), Larry Umberger (Baylor University, USA), Gissella Bejarano (Marist College, USA).
+de Ingeniería, Peru), Larry Umberger (Baylor University, USA), Gissella Bejarano (Marist University, USA).
 Contact: clazoq@uni.pe
 
 | Resource | Link |

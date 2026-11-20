@@ -464,7 +464,7 @@ AFFILS = [
     ("1", "Universidad Nacional de Ingeniería, Peru"),
     ("2", "Universidad Nacional del Centro del Perú, Peru"),
     ("3", "Baylor University, USA"),
-    ("4", "Marist College, USA"),
+    ("4", "Marist University, USA"),
 ]
 
 HEADER = f"""

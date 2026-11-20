@@ -27,7 +27,7 @@ authors:
     affiliation: "Baylor University, USA"
   - family-names: "Bejarano"
     given-names: "Gissella"
-    affiliation: "Marist College, USA"
+    affiliation: "Marist University, USA"
 preferred-citation:
   type: conference-paper
   title: "Play It Backward: Do Sign Language Recognizers Read the Direction of Time?"
@@ -46,7 +46,7 @@ preferred-citation:
       affiliation: "Baylor University, USA"
     - family-names: "Bejarano"
       given-names: "Gissella"
-      affiliation: "Marist College, USA"
+      affiliation: "Marist University, USA"
   collection-title: "Proceedings of the 22nd International Conference on Computer Vision Theory and Applications (VISAPP 2027)"
   conference:
     name: "VISAPP 2027"
