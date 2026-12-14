@@ -10,7 +10,7 @@ docs/
 │   └── evaluating_a_model.md   score your own recognizer under the reversal test
 ├── paper/                      what the paper measured, and how
 │   ├── protocol.md             the rules every number was produced under
-│   ├── results.md              the full Table 3 and the findings
+│   ├── results.md              every table of the paper and the findings
 │   └── experiments.md          every run: settings, names, seeds, published files
 └── repo/
     └── layout.md               folders, and repository names vs. paper names
@@ -22,7 +22,7 @@ docs/
 | ask one checkpoint about one clip and its reverse | [`inference/README.md`](../inference/README.md) |
 | install the package and run the tests | [guide/installation.md](guide/installation.md) |
 | regenerate the paper's tables | [guide/reproduce.md](guide/reproduce.md) |
-| put my model in Table 3 | [guide/evaluating_a_model.md](guide/evaluating_a_model.md) |
+| put my model in the main reversal table | [guide/evaluating_a_model.md](guide/evaluating_a_model.md) |
 | understand the test and its controls | [paper/protocol.md](paper/protocol.md) |
 | see every number | [paper/results.md](paper/results.md) |
 | find a run, a checkpoint or a seed | [paper/experiments.md](paper/experiments.md) |

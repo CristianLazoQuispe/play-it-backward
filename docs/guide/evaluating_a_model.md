@@ -1,7 +1,7 @@
 # Evaluating your own model under the reversal test
 
 How a recognizer that was not trained here (a published checkpoint, a model you trained on
-ASL-Citizen) becomes a row of the paper's Table 3. The contract is **five arrays and one JSON**; the
+ASL-Citizen) becomes a row of the paper's main reversal table. The contract is **five arrays and one JSON**; the
 repository's checker and readers do the rest. The rules are in [protocol.md](../paper/protocol.md).
 
 ## Setup
@@ -26,10 +26,12 @@ permuted). The readers compute:
 - forward top-1 / top-5;
 - the reversed and shuffled top-1 against the true label, and the **same-answer rate** under each
   view; direction specificity = same-answer under block shuffle − same-answer under reversal;
-- on **ASL-Citizen-Rev38** (`configs/asl/pairs_certified.csv`; the 19 Exact pairs, 467 test clips,
-  read with `--stratum exact`): the per-clip accuracy of the *reversed* clip with the
-  **mate** as the label (LEND played backward should be answered BORROW), beside the same statistic
-  under the block shuffle.
+- on **ASL-Citizen-Rev38** (`configs/asl/pairs_certified.csv`; the 19 Exact pairs, read with
+  `--stratum exact`; N' = 442 scored clips under the default symmetric-gloss rule A, see
+  [protocol.md](../paper/protocol.md)): the per-clip accuracy of the *reversed* clip with the
+  **mate** as the label over the whole vocabulary (LEND played backward should be answered BORROW),
+  the **binary** choice between the two glosses of the pair (chance 0.5), and **agreement** (same
+  answer forward and reversed), beside the same statistics under the block shuffle.
 
 The reverse never gets a label, and nothing is trained or tuned on the test split.
 
@@ -111,7 +113,7 @@ python scripts/eval/eval_visual_pairs.py --runs-dir $R --model official \
 The checker refuses a wrong row count, labels out of the CSV's order, a view identical to the forward
 pass, or a record that names another stem; the readers refuse an incomplete set of five files. The
 readers compare a `--control` and a `--treatment`; pass your own stem as both, as above. Every column
-of Table 3 is computed per model, so nothing else has to be on disk.
+of the main reversal table is computed per model, so nothing else has to be on disk.
 
 `tests/test_test_split_and_dumps.py` exercises the checker on synthetic dumps: a valid set passes,
 while a short set, labels out of order, a reversed view equal to the forward one and a record naming
@@ -120,9 +122,10 @@ another stem are each refused.
 ## Reporting
 
 Report, for your model: forward top-1 (against its published value), and from the two JSONs the
-`Rev` / `all` columns under each view and the **mate** accuracy on the 467 reversed clips of
-ASL-Citizen-Rev38 with the block-shuffle mate beside it. Compare with Table 3 of the paper (reproduced
-in the top-level README).
+`Rev38` / `all` columns under each view, agreement, and the **mate** and **binary** rates on the
+N' = 442 reversed clips of ASL-Citizen-Rev38 scored under rule A (the `pooled` block of the pairs
+JSON), with the block-shuffle mate beside them; state the rule (`--symmetric`) you used. Compare with
+the main reversal table of the paper ([results.md](../paper/results.md)).
 
 ## Not allowed
 

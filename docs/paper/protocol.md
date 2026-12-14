@@ -9,25 +9,42 @@ summarised in [experiments.md](experiments.md).
 
 Isolated sign language recognizers are evaluated by top-1 accuracy over a closed vocabulary. Top-1
 cannot tell whether a model reads the **direction** of a movement, the feature that separates
-PROMOTE from DEMOTE, LEND from BORROW. The reversal test asks it directly: play each test clip
-backward and score the answer against the sign the clip has become, with the same frames shuffled in
-blocks as a control for disorder.
+PROMOTE from DEMOTE, LEND from BORROW. The reversal test is a diagnostic that asks it directly: play
+each test clip backward and score the answer against the sign the clip has become, with the same
+frames shuffled in blocks as a control for disorder.
 
 ## The instrument: ASL-Citizen-Rev38
 
-`configs/asl/pairs_certified.csv`: 38 human-certified reversal pairs on the official ASL-Citizen test
-split, 19 **Exact** and 19 **Almost Exact**. A pair (A, B) is Exact when A played backward is
-recognisably B (and B backward is A). Candidates were proposed by a model on test clips (a lower
-bound, not a census of the lexicon), graded by two annotators, and certified pair by pair by a Deaf
-native ASL signer, external to the model's development, who changed 8 of the 38 grades and dropped 12
-candidates
-(`configs/asl/pairs_dropped.csv`, with the reviewer's reasons). `scripts/data/build_pairs_final.py`
-rebuilds both files from the source sheets in `data/pairs/`.
+`configs/asl/pairs_certified.csv`: 38 verified reversal pairs (76 glosses, 927 clips) on the official
+ASL-Citizen test split, 19 **Exact** and 19 **Almost Exact**. A pair (A, B) is Exact when the reversed
+trajectory of A matches B; Almost Exact when a handshape or movement detail differs. A trained model
+(PocketSign + reverse negative, seeds 379, 500 and 42) proposed 73 reciprocal candidates by reversing
+every test clip of every gloss (a lower bound, not a census of the lexicon); two annotators watched each
+candidate forward and reversed side by side, discarded 23 and graded the remaining 50 in consensus; a
+Deaf native ASL signer and sign language recognition researcher, one of the authors (L.U.), who took no
+part in developing the models, verified all 50, did not confirm 12 as pairs and changed the grade of 8.
+The final list and grades are his (`configs/asl/pairs_dropped.csv` holds the 12 with his reasons).
+`scripts/data/build_pairs_final.py` rebuilds both files from the source sheets in `data/pairs/`.
 
-**What is scored.** All **19 Exact pairs** (38 glosses, **467 test clips**). Two of them contain a
-temporally symmetric gloss (`symmetric_side = 1` in the CSV: CANNOT/KICK1, ERUPT1/MISSING); they are
-scored with the rest (`scored = 1` for every Exact pair). The Almost Exact stratum is described, not
-scored. Readers pool over the 19 with `eval_visual_pairs.py --stratum exact`.
+**What is scored.** The **19 Exact pairs** (38 glosses, 467 test clips). The Almost Exact stratum is
+described, not scored. Readers pool over the clips with `eval_visual_pairs.py --stratum exact`.
+
+**Symmetric glosses.** The annotators also marked whether each gloss, played backward, looks like
+itself (`sym_a` / `sym_b` in the CSV). Only two glosses are strictly symmetric (`Simetrico`), KICK1 and
+ERUPT1, and both sit in Exact pairs (CANNOT/KICK1, ERUPT1/MISSING; `symmetric_side = 1`). Played
+backward, a symmetric gloss reads as itself, although its partner can reverse into it: CANNOT played
+backward reads as KICK1, but KICK1 played backward still reads as KICK1. These pairs are exact in one
+direction only. Seven more glosses are near-symmetric (`Casi`): NOTATHING in an Exact pair (scored both
+ways like any Exact pair), five in Almost Exact pairs and one in a discarded candidate.
+
+| rule | `--symmetric` | what it scores | pairs | scored clips |
+|---|---|---|---|---|
+| **A** (primary) | `one-sided` (default) | CANNOT→KICK1 and MISSING→ERUPT1; the reversed clips of KICK1 and ERUPT1 are skipped | 19 | **N' = 442** |
+| B (sensitivity) | `drop` | the two pairs are dropped | 17 | 419 |
+| as submitted | `both` | every clip of both glosses is a source | 19 | 467 |
+
+The rule is implemented by `playbackward.evaluation.pairs.scored_directions`, which reads the symmetric
+glosses from the pair file (`playbackward.evaluation.dumps.read_symmetric`).
 
 The pairs are never a training signal: no model is trained or tuned on them, and neither the reverse
 nor a mate ever receives a label.
@@ -57,25 +74,36 @@ mirror-symmetric rule, so no first/last-frame artefact can separate a clip from 
 
 Per model, on the official ASL-Citizen test split (32,941 clips, 2,731 glosses, 11 signers):
 
-- **Forward top-1 / top-5**, on all clips and on the 467 clips of ASL-Citizen-Rev38.
-- **Reversed and shuffled top-1 against the true label** (`all`, `Rev`): should fall for a model that
-  reads direction.
-- **Mate accuracy** (`mate`): on the 467 reversed clips, the fraction answered as the other member of
-  the pair (LEND backward answered BORROW). The same statistic under the block shuffle is printed
-  beside it as the control. This is the number the paper's claims rest on.
-- **Same-answer rate** under each view (`eval_topk.py`): how often the model keeps its forward answer;
-  direction specificity = same-answer under block shuffle − same-answer under reversal.
+- **Forward top-1**, on all clips (`all`) and on the N' = 442 scored clips of ASL-Citizen-Rev38
+  (`Rev38`).
+- **Reversed and shuffled top-1 against the true label** (`all`, `Rev38`).
+- **Mate accuracy** (`mate`): on the reversed scored clips, the fraction whose top-1 over the 2,731
+  glosses is the other member of the pair (LEND backward answered BORROW; chance 1/2,731). The same
+  statistic under the block shuffle is printed beside it as the control. This is the number the
+  paper's claims rest on. Pooled over clips, not averaged over pairs.
+- **Binary pair choice** (`bin`): the decision restricted to the two glosses of the pair, as in
+  Chirality in Action (chance 0.5, an exact logit tie counts one half); forward against the clip's own
+  gloss, reversed and shuffled against the mate.
+- **Agreement** (`agree`): the share of clips whose top-1 answer is the same forward and reversed (or
+  forward and shuffled). It says how much an input changes the answer, not whether the answer is right;
+  the paper reports it over all test clips.
 
-Seeds: every 2,731-gloss number of the paper is seed 379, the first seed read; the 100-gloss
-vocabularies of the appendix report seeds 379, 500 and 42. Seeds 500 and 42 at 2,731 glosses were
-also trained; they are not reported in the paper and are released as extra runs (`supplementary/` on
-Hugging Face). A released cell comes with every seed it was trained at, never only the best one. The
-code also provides a paired bootstrap over pairs / signers
-(`playbackward.evaluation.pairs.paired_bootstrap`); the paper reports no bootstrap interval.
+`eval_visual_pairs.py` prints the pooled block per run (N', forward top-1 and binary, reversed top-1,
+mate and binary, agreement, shuffled mate, E' and the top-1 bound) and the mean ± s.d. over seeds.
 
-**Why global top-1 cannot see it.** The 467 scored clips are 1.4% of the test split, and the
-reference model already answers 369 of them correctly forward. Reading direction can fix at most the
-other 98 of 32,941 clips: global top-1 can move by at most 0.3 points.
+Seeds: the main reversal table is seed 379. PocketSign and VideoMAE-B were trained at seeds 379, 500 and
+42 and the seed table reports mean ± s.d. over the three; TGCN and GCN-BERT have seed 379 plus one
+further CE run at seed 500. The 100-gloss vocabularies report seeds 379, 500 and 42. A released cell
+comes with every seed it was trained at, never only the best one. Per seed, the paper compares CE with
+the reverse negative by an exact McNemar test on reversed → mate (`mcnemar_exact`), and pair by pair by
+a two-sided sign test over seed-mean rates; the code also provides a paired bootstrap over pairs
+(`playbackward.evaluation.pairs.paired_bootstrap`).
+
+**Why global top-1 cannot see it.** The scored pair clips are N' = 442 of the N = 32,941 test clips,
+and the PocketSign reference misclassifies E' = 90 of them forward. An oracle that corrected every one
+could raise global top-1 by at most 100 · 90 / 32,941 ≈ 0.27 points (0.29 ± 0.02 over the three seeds).
+This bounds what reading direction on these pairs can add to top-1, not what an auxiliary loss can
+change elsewhere.
 
 ## The arms
 
@@ -85,9 +113,9 @@ differing in the auxiliary term only (`tests/test_arms.py` fails if a second var
 | arm | objective | role |
 |---|---|---|
 | M0 | cross-entropy | reference |
-| M4s | + reverse negative: `L_rank` pushes the clip away from its own reverse | the manipulation |
+| M4s | + reverse negative: `L_rank` pushes the clip away from its own reverse | positive control: direction trained in |
 | M25 | + block-shuffle negative: the same ranking against the block shuffle | control: disorder, not direction |
-| M26 | + reversal invariance: pulls the clip towards its reverse (commitment + odd-energy floor) | control: the opposite pressure |
+| M26 | + reversal invariance: pulls the clip towards its reverse (commitment + odd-energy floor) | positive control: direction trained out |
 
 Each arm makes the same four encoder passes over the same four views (anchor, labelled positive,
 reverse, block shuffle); only the labelled positive enters the cross-entropy, and the three
@@ -156,7 +184,7 @@ without `--allow-test`.
 **The shuffled views are a draw.** Reversal is deterministic; the shuffles are seeded. In
 `probe_blindness.py` the block shuffle of clip `i` in batch `b` is seeded `(11 + b) * 1_000_003 + i`,
 so the same checkpoint read with another `--batch-size` (default 32) draws other permutations. Forward
-and reversed numbers reproduce exactly; shuffled numbers move by up to about three points on the 467
+and reversed numbers reproduce exactly; shuffled numbers move by up to about three points on the pair
 clips. Pass `--batch-size` explicitly. The paper's pose numbers were read at the default 32.
 
 ## Assumptions deliberately not made
@@ -168,10 +196,12 @@ clips. Pass `--batch-size` explicitly. The paper's pose numbers were read at the
 - that high forward/reverse accuracy demonstrates temporal understanding;
 - that ASL-Citizen citation clips are directional at the pose level: clips run rest → sign → rest,
   many signs repeat a movement, and part of the lexicon is cyclic (its reverse is a valid rendering
-  of the same sign; ASL-Citizen-Rev38 contains two such glosses). Keeping the forward answer on that stratum is correct.
+  of the same sign; ASL-Citizen-Rev38 contains two such glosses, scored one-sided by rule A). Keeping
+  the forward answer on such a gloss is correct.
 
-**Not claimed:** a new benchmark; speed understanding; an accuracy gain. The training term is a
-manipulation used to show what the test can register, not a proposed method.
+**Not claimed:** a new benchmark; speed understanding; an accuracy gain. The reversal test is a
+diagnostic; the four training objectives are positive controls used to show what the test can
+register, not proposed methods.
 
 ## Training metrics (Weights & Biases)
 

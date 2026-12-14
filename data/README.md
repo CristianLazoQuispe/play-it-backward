@@ -22,7 +22,7 @@ $PIB_DATA_ROOT/
     ASL_Citizen_metadata.csv
   pose96/                            the WholeBodyPose pose, or scripts/data/extract_pose96.py
     ASLCitizen2731_96-{Train,Val,Test}.hdf5
-    WLASL100_96-*.hdf5, ASLCitizen100_96-*.hdf5      (100-gloss vocabularies, appendix)
+    WLASL100_96-*.hdf5, ASLCitizen100_96-*.hdf5      (100-gloss vocabularies)
   cache/                             third-party code, published checkpoints, CiA corpora (configs/assets.yaml)
     sota/asl_citizen_code/           git clone of microsoft/ASL-citizen-code @ 17f0148
     checkpoints/asl_citizen/         ASL_citizen_I3D_weights.pt
@@ -39,7 +39,7 @@ repositories that accompany it.
 ## The pose data
 
 Every pose host trained here reads the 96-point 2D whole-body pose (layout **points96**) released
-with the authors' WholeBodyPose framework (Lazo-Quispe et al., *WholeBodyPose: a unified end-to-end
+with the authors' WholeBodyPose framework (Lazo Quispe et al., *WholeBodyPose: a unified end-to-end
 framework for sign language recognition and pose-based training data*, ICMV 2025; BibTeX in the root
 README). Its estimator is RTMPose/RTMW whole-body run through rtmlib (`Wholebody(mode='performance')`,
 `kpt_thr` 2.5); the paper's methodology section names a different estimator, an error to be
@@ -72,8 +72,8 @@ points and frames without motion, and centre the coordinates by −0.5 (a missin
 | dataset | file stem | clips Train / Val / Test | used in |
 |---|---|---|---|
 | ASL-Citizen, 2,731 glosses | `ASLCitizen2731` | 40,154 / 10,304 / 32,941 | main tables |
-| ASL-Citizen-100 | `ASLCitizen100` | 1,707 / 393 / 1,444 | appendix |
-| WLASL100 | `WLASL100` | 1,442 / 338 / 258 | appendix |
+| ASL-Citizen-100 | `ASLCitizen100` | 1,707 / 393 / 1,444 | 100-gloss results |
+| WLASL100 | `WLASL100` | 1,442 / 338 / 258 | 100-gloss results |
 
 `scripts/data/export_splits.py` writes the clip ids, glosses and label indices of these splits as
 CSV (the files published with the dataset on Hugging Face).
