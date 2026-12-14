@@ -152,3 +152,89 @@ def chiral_accuracy(logits: np.ndarray, labels: np.ndarray, classes: list[str],
     low, high = np.percentile(scores[draws].mean(axis=1), [2.5, 97.5])
     return {"mean": float(scores.mean()), "ci95": [float(low), float(high)],
             "n_groups": int(len(scores)), "per_group": per_group, "skipped": skipped}
+
+
+# --------------------------------------------------------------------------------------------
+# Temporally symmetric glosses and the pooled readout of the reversal test.
+#
+# Two glosses of the exact stratum look like themselves when played backward (KICK1 and ERUPT1, marked
+# `Simetrico` in the `sym_a` / `sym_b` columns of configs/asl/pairs_certified.csv). Their pairs
+# (CANNOT/KICK1, ERUPT1/MISSING) are exact in one direction only: CANNOT played backward reads as KICK1,
+# but KICK1 played backward still reads as KICK1. The paper's rules:
+#
+#   one-sided (rule A, primary)  score CANNOT->KICK1 and MISSING->ERUPT1, skip the reversed clips of
+#                                KICK1 and ERUPT1: 19 pairs, N' = 442 scored clips.
+#   drop      (rule B)           drop both pairs: 17 pairs, 419 clips.
+#   both      (as submitted)     every clip of both glosses is a source: 19 pairs, 467 clips.
+#
+# Everything is pooled over the scored clips, as in the paper's tables.
+# --------------------------------------------------------------------------------------------
+
+SYMMETRIC_RULES = ("one-sided", "drop", "both")
+
+
+def scored_directions(pairs: list[tuple[str, str]], symmetric: set[str] | frozenset[str],
+                      rule: str = "one-sided") -> list[tuple[int, list[tuple[str, str]]]]:
+    """`[(pair index, [(source, mate), ...]), ...]`: the directions of each pair that are scored under
+    `rule`, for pairs that keep at least one. `symmetric` is the set of temporally symmetric glosses."""
+    if rule not in SYMMETRIC_RULES:
+        raise ValueError(f"unknown symmetric-gloss rule {rule!r}; expected one of {SYMMETRIC_RULES}")
+    out = []
+    for i, (a, b) in enumerate(pairs):
+        if rule == "drop" and (a in symmetric or b in symmetric):
+            continue
+        directions = [(src, mate) for src, mate in ((a, b), (b, a))
+                      if not (rule == "one-sided" and src in symmetric)]
+        if directions:
+            out.append((i, directions))
+    return out
+
+
+def binary_choice(logits: np.ndarray, want: int, other: int) -> np.ndarray:
+    """Per clip, the decision restricted to two glosses: 1 if `want` beats `other`, 0.5 on an exact tie
+    (AMP-quantised dumps tie often), else 0. Chance is 0.5."""
+    w, o = logits[:, want], logits[:, other]
+    return np.where(w > o, 1.0, np.where(w == o, 0.5, 0.0))
+
+
+def pooled_reversal_scores(forward: np.ndarray, reversed_: np.ndarray, block: np.ndarray,
+                           labels: np.ndarray, directions: list[tuple[int, int]],
+                           n_split: int | None = None) -> dict:
+    """The reversal test on the scored clips, pooled over clips. `directions` are class-index
+    `(source, mate)` pairs; every clip of `source` is read three times (forward, reversed, block-shuffled).
+
+    `fwd_top1` / `rev_top1` / `blk_top1`: top-1 over the whole vocabulary against the clip's own label
+    (`fwd_top1` is the paper's `Rev38` column). `rev_mate` / `blk_mate`: top-1 is the mate. `bin_fwd`:
+    binary choice of the own gloss over the mate on the forward clip; `bin_rev_mate` / `bin_blk_mate`: of
+    the mate over the own gloss on the reversed / block-shuffled clip (ties 0.5). `agree_rev` /
+    `agree_blk`: same top-1 forward and reversed / block-shuffled. `fwd_errors` (E'): forward errors on
+    the scored clips; `bound_points` = 100 E' / `n_split`, the most that correcting all of them could
+    add to global top-1. `rev_mate_hits` is the per-clip reversed->mate hit vector (for McNemar)."""
+    cols: dict[str, list[np.ndarray]] = {k: [] for k in (
+        "fwd_top1", "rev_top1", "blk_top1", "rev_mate", "blk_mate", "bin_fwd", "bin_rev_mate",
+        "bin_blk_mate", "agree_rev", "agree_blk")}
+    for src, mate in directions:
+        sel = np.flatnonzero(labels == src)
+        pf, pr, pb = forward[sel].argmax(1), reversed_[sel].argmax(1), block[sel].argmax(1)
+        cols["fwd_top1"].append(pf == src)
+        cols["rev_top1"].append(pr == src)
+        cols["blk_top1"].append(pb == src)
+        cols["rev_mate"].append(pr == mate)
+        cols["blk_mate"].append(pb == mate)
+        cols["bin_fwd"].append(binary_choice(forward[sel], src, mate))
+        cols["bin_rev_mate"].append(binary_choice(reversed_[sel], mate, src))
+        cols["bin_blk_mate"].append(binary_choice(block[sel], mate, src))
+        cols["agree_rev"].append(pf == pr)
+        cols["agree_blk"].append(pf == pb)
+    cat = {k: np.concatenate(v).astype(np.float64) if v else np.zeros(0) for k, v in cols.items()}
+    n = int(len(cat["fwd_top1"]))
+    if n == 0:
+        raise ValueError("no scored clip: none of the source glosses has a clip in these labels")
+    out: dict = {"n_clips": n}
+    out.update({k: float(v.mean()) for k, v in cat.items()})
+    out["fwd_errors"] = int(n - cat["fwd_top1"].sum())
+    n_split = int(len(labels)) if n_split is None else int(n_split)
+    out["n_split"] = n_split
+    out["bound_points"] = 100.0 * out["fwd_errors"] / n_split
+    out["rev_mate_hits"] = cat["rev_mate"].astype(bool)
+    return out

@@ -451,3 +451,93 @@ def test_the_gallery_dumper_names_the_clip_it_scored_and_never_two_of_one_signer
     assert mates["MISSING"]["symmetric"] is False
     p = dump_examples.softmax(np.array([1.0, 1.0, 1.0]))
     assert p.sum() == pytest.approx(1.0) and p[0] == pytest.approx(1 / 3)
+
+
+# --------------------------------------------------------------------------------------------
+# Temporally symmetric glosses: rule A (one-sided, primary), rule B (drop), both sides (submission).
+# --------------------------------------------------------------------------------------------
+
+def test_the_symmetric_rule_skips_the_symmetric_source_drops_the_pair_or_reads_both_sides():
+    from playbackward.evaluation.pairs import scored_directions
+
+    pairs = [("A", "B"), ("CANNOT", "KICK1"), ("ERUPT1", "MISSING")]
+    sym = {"KICK1", "ERUPT1"}
+    assert scored_directions(pairs, sym, "one-sided") == [
+        (0, [("A", "B"), ("B", "A")]), (1, [("CANNOT", "KICK1")]), (2, [("MISSING", "ERUPT1")])]
+    assert scored_directions(pairs, sym, "drop") == [(0, [("A", "B"), ("B", "A")])]
+    assert [len(d) for _, d in scored_directions(pairs, sym, "both")] == [2, 2, 2]
+    assert scored_directions([("KICK1", "ERUPT1")], sym, "one-sided") == []
+    with pytest.raises(ValueError, match="unknown symmetric-gloss rule"):
+        scored_directions(pairs, sym, "A")
+
+
+def test_the_released_instrument_scores_442_clips_under_rule_a_and_419_under_rule_b():
+    """N' of the paper, counted on the released test-split table: 467 clips both sides, 442 when the
+    reversed clips of KICK1 and ERUPT1 are skipped (rule A), 419 when both pairs are dropped (rule B)."""
+    import csv
+
+    from playbackward.evaluation.dumps import read_pairs, read_symmetric, vocabulary_from_split_table
+    from playbackward.evaluation.pairs import scored_directions
+
+    table = REPO_ROOT / "data" / "splits" / "asl_citizen_test.csv"
+    classes = vocabulary_from_split_table(table)
+    assert len(classes) == 2731 and classes == sorted(classes)
+    g2i = {g: i for i, g in enumerate(classes)}
+    pairs_csv = REPO_ROOT / "configs" / "asl" / "pairs_certified.csv"
+    assert read_symmetric(pairs_csv) == {"KICK1", "ERUPT1"}
+    pairs = read_pairs(pairs_csv, g2i, stratum="exact")
+    with table.open(newline="") as fh:
+        rows = csv.DictReader(ln for ln in fh if not ln.startswith("#"))
+        counts = Counter(r["gloss"].upper() for r in rows)
+    clips = {rule: sum(counts[src] for _, dirs in scored_directions(pairs, {"KICK1", "ERUPT1"}, rule)
+                       for src, _ in dirs) for rule in ("both", "one-sided", "drop")}
+    assert clips == {"both": 467, "one-sided": 442, "drop": 419}
+    assert len(scored_directions(pairs, {"KICK1", "ERUPT1"}, "drop")) == 17
+
+
+def test_the_pooled_readout_scores_mate_binary_agreement_and_the_top1_bound():
+    """Pooled over clips. Clips of 0 (source, mate 1) and of 1 (source, mate 0); the binary choice
+    counts a tie as one half; E' is the forward errors on the scored clips, the bound 100 E' / N."""
+    from playbackward.evaluation.pairs import binary_choice, pooled_reversal_scores
+
+    assert binary_choice(np.array([[2.0, 1.0], [1.0, 1.0], [0.0, 1.0]]), 0, 1).tolist() == [1.0, 0.5, 0.0]
+    labels = np.array([0, 0, 1, 1, 2])
+    forward = np.eye(3)[[0, 1, 1, 1, 2]] * 3.0            # one forward error, to the mate
+    reversed_ = np.eye(3)[[1, 0, 0, 2, 2]] * 3.0          # 0: mate, keeps; 1: mate, other
+    reversed_[3, :2] = 1.0                                 # clip 3: a tie between the two glosses
+    block = forward.copy()
+    both = pooled_reversal_scores(forward, reversed_, block, labels, [(0, 1), (1, 0)], n_split=100)
+    assert both["n_clips"] == 4
+    assert both["fwd_top1"] == 0.75 and both["rev_mate"] == 0.5 and both["rev_top1"] == 0.25
+    assert both["bin_rev_mate"] == pytest.approx((1 + 0 + 1 + 0.5) / 4)
+    assert both["agree_rev"] == 0.0 and both["agree_blk"] == 1.0 and both["blk_mate"] == 0.25
+    assert (both["fwd_errors"], both["bound_points"]) == (1, 1.0)
+    assert both["rev_mate_hits"].tolist() == [True, False, True, False]
+    one = pooled_reversal_scores(forward, reversed_, block, labels, [(0, 1)])
+    assert one["n_clips"] == 2 and one["rev_mate"] == 0.5 and one["n_split"] == 5
+
+
+def test_the_pair_reader_applies_the_one_sided_rule_to_a_symmetric_gloss(tmp_path):
+    """B is symmetric: under rule A only the reversed clips of A are scored, toward B; the reversed
+    clips of B, which keep their own answer, never count against the model."""
+    import eval_visual_pairs
+
+    labels = np.array([0, 0, 1, 1, 2])
+    keep = np.eye(3)[labels] * 3.0
+    rev = np.eye(3)[[1, 1, 1, 1, 2]] * 3.0               # A reverses into B; B reverses into itself
+    dumps = {}
+    for key, arr in (("forward", keep), ("reversed", rev), ("shuffled", keep), ("block", keep)):
+        np.save(tmp_path / f"{key}.npy", arr)
+        dumps[key] = tmp_path / f"{key}.npy"
+    np.save(tmp_path / "labels.npy", labels)
+    dumps["labels"] = tmp_path / "labels.npy"
+    idx = {"A": 0, "B": 1}
+    a = eval_visual_pairs.score_run(dumps, [("A", "B")], idx, symmetric={"B"}, rule="one-sided")
+    assert a["pooled"]["n_clips"] == 2 and a["pooled"]["rev_mate"] == 1.0
+    assert a["per_pair"][0]["mate_top1_reversed"] == 1.0 and a["per_pair"][0]["sources"] == ["A"]
+    assert a["per_pair"][0]["bin_reversed_mate"] == 1.0 and a["outcomes"]["n"] == 2
+    assert a["reversed_hits"].tolist() == [True, True]
+    both = eval_visual_pairs.score_run(dumps, [("A", "B")], idx, symmetric={"B"}, rule="both")
+    assert both["pooled"]["n_clips"] == 4 and both["pooled"]["rev_mate"] == 0.5
+    with pytest.raises(ValueError, match="filter them first"):
+        eval_visual_pairs.score_run(dumps, [("A", "B")], idx, symmetric={"B"}, rule="drop")

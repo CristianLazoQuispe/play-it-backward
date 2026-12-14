@@ -74,3 +74,35 @@ def read_pairs(path: Path, gloss_to_idx: dict[str, int], stratum: str = "all",
     if missing:
         raise KeyError(f"{path}: glosses absent from the vocabulary: {missing}")
     return pairs
+
+
+def read_symmetric(path: Path) -> set[str]:
+    """The temporally symmetric glosses of a pair file: those whose `sym_a` / `sym_b` cell reads
+    `Simetrico` (the annotators' "looks like itself played backward"; `Casi`, near-symmetric, is not).
+    A file without those columns (a user's own pair list) has none."""
+    with path.open(newline="") as fh:
+        rows = [r for r in csv.DictReader(line for line in fh if not line.startswith("#"))]
+    out = set()
+    for r in rows:
+        for gloss, flag in (("gloss_a", "sym_a"), ("gloss_b", "sym_b")):
+            if (r.get(flag) or "").strip().lower().startswith("sim"):
+                out.add(r[gloss].strip().upper())
+    return out
+
+
+def vocabulary_from_split_table(path: Path) -> list[str]:
+    """The class list from the released test-split table (data/splits/asl_citizen_test.csv), where
+    `label` is the index into the Train-sorted gloss list: the same order as `load_vocabulary`, without
+    the pose HDF5s. Every index from 0 to the largest must be present exactly once."""
+    with path.open(newline="") as fh:
+        rows = list(csv.DictReader(line for line in fh if not line.startswith("#")))
+    index: dict[int, str] = {}
+    for r in rows:
+        label, gloss = int(r["label"]), r["gloss"].strip().upper()
+        if index.setdefault(label, gloss) != gloss:
+            raise ValueError(f"{path}: label {label} names two glosses ({index[label]}, {gloss})")
+    n = max(index) + 1
+    missing = [i for i in range(n) if i not in index]
+    if missing:
+        raise ValueError(f"{path}: {len(missing)} class indices carry no clip, first {missing[0]}")
+    return [index[i] for i in range(n)]
