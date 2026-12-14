@@ -7,7 +7,7 @@ from cdnjs (pinned, with SRI). Every asset path is relative, so the page works f
 follows the usual academic project page (Nerfies style): light theme only, one centred column.
 
 The page is not indexed yet: `index.html` carries
-`<meta name="robots" content="noindex, nofollow">` and `robots.txt` disallows every path.
+The page is public and indexable (`robots.txt` allows every path).
 
 ## Preview
 
@@ -29,7 +29,7 @@ python -m http.server 8000
 | `static/figures/*.svg` | paper figures converted with `pdftocairo -svg` from the camera-ready (only figures without ASL-Citizen frames). The method figures are redrawn as inline SVG in `index.html`, between `BEGIN generated` / `END generated` comments, with the same content; they animate once when scrolled into view and are static under `prefers-reduced-motion` or without JavaScript |
 | `static/images/` | `og.png` (1200x630 social card), `teaser.svg` (static frame of the skeleton), favicons |
 | `static/teaser.gif` | the teaser animation recorded frame by frame (for the repository README) |
-| `robots.txt`, `.nojekyll` | no indexing; serve the folder as-is on GitHub Pages |
+| `robots.txt`, `.nojekyll` | allow indexing; serve the folder as-is on GitHub Pages |
 
 ## Licence constraints
 
