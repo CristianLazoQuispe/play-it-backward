@@ -8,12 +8,17 @@ The reversal-pair annotation layer of the paper. The instrument the code reads i
 | file | what |
 |---|---|
 | `annotators_sheet.csv` | the 50 candidate pairs, graded in consensus by two annotators |
-| `reviewer_sheet.csv` | the 38 pairs kept after the review, pair by pair, by a Deaf native ASL signer, external to the model's development; final grade in the last column (8 grades changed) |
+| `reviewer_sheet.csv` | the 38 pairs kept after the review, pair by pair, by a Deaf native ASL signer, one of the authors (L.U.), who took no part in developing the models; final grade in the last column (8 grades changed) |
 | `reviewer_drop_reasons.csv` | the reviewer's reason for each of the 12 candidates not confirmed |
 
 Candidates were proposed from the answers of a reverse-negative model on reversed test clips (the
 glosses the reversed clips were most often answered as, agreed across three seeds), so the list is a
 lower bound, not a census of the lexicon.
+
+Two glosses are temporally symmetric (`Simetria en el tiempo` = `Simetrico`): KICK1 and ERUPT1. The
+paper's primary scoring rule (A) scores their pairs one-sided, CANNOT→KICK1 and MISSING→ERUPT1, and skips
+the reversed clips of KICK1 and ERUPT1; `scripts/eval/eval_visual_pairs.py --symmetric` reads them from
+the `sym_a` / `sym_b` columns of `configs/asl/pairs_certified.csv`.
 
 **Column glossary.** The two sheets keep the headers of the original annotation workbook, which are
 in Spanish: `par` = pair / gloss, `Simetria en el tiempo` = whether the gloss's video is itself

@@ -2,11 +2,12 @@
 # instrument the paper reads. Built by scripts/data/build_pairs_final.py from data/pairs/reviewer_sheet.csv
 # (and the annotators' sheet data/pairs/annotators_sheet.csv for the dropped pairs): candidates
 # proposed by PocketSign + reverse negative on test clips (a lower bound, not a census), graded in
-# consensus by two annotators, certified pair by pair by a Deaf native ASL signer, external to the
-# model's development, who changed 8 of 38 grades. 19 exact + 19 almost exact.
+# consensus by two annotators, verified pair by pair by a Deaf native ASL signer, one of the authors
+# (L.U.), who took no part in developing the models and changed 8 of 38 grades. 19 exact + 19 almost exact.
 # `scored` = 1 for all 19 exact pairs (467 test clips, the stratum the paper scores) and 0 for the 19
 # almost exact pairs (described, not scored). `symmetric_side` = 1 marks the two exact pairs with a
-# temporally symmetric gloss (CANNOT/KICK1, ERUPT1/MISSING); they are scored too.
+# temporally symmetric gloss (`sym_a`/`sym_b` = Simetrico: KICK1, ERUPT1); the paper's rule A scores
+# them one-sided (CANNOT->KICK1, MISSING->ERUPT1), which leaves 442 scored clips.
 # `seed_agreement_*` is the agreement between the three generator seeds, NOT annotator agreement;
 # there is no inter-annotator kappa. Gloss names only: no video or pose is redistributed.
 # Licence: CC BY 4.0 for this annotation layer; the clips stay under the ASL-Citizen terms.
