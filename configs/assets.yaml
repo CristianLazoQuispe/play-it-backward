@@ -52,7 +52,7 @@ assets:
     notes: >
       pose_layout=points96, defined by data/layouts/points_96.csv (96 joints x 2 coordinates,
       normalised to the frame). The 133-point COCO-WholeBody output of RTMW is cut to 96 points;
-      WLASL100 and ASL-Citizen-100 (appendix tables) use the same layout. The rtmlib release and ONNX
+      WLASL100 and ASL-Citizen-100 (100-gloss results) use the same layout. The rtmlib release and ONNX
       files of the original extraction were not recorded; a re-extraction with extract_pose96.py
       agreed with the released HDF5 on 99.93% of the detected points of a test clip (mean absolute
       difference 5e-4), close to but not byte-identical with the pose the checkpoints were trained on.

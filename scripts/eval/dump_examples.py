@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""The one-clip illustrations of the gallery (Fig. 6): what two models answer to six test clips
+"""The one-clip illustrations of the gallery figure of the submitted version (it contains ASL-Citizen
+frames and is not in the camera-ready or on the project page): what two models answer to six test clips
 played backwards, read from the cached test logits. No model runs.
 
     python scripts/eval/dump_examples.py --dry-run
-    python scripts/eval/dump_examples.py --out examples.json   # the paper's six glosses
+    python scripts/eval/dump_examples.py --out examples.json   # the gallery's six glosses
 """
 
 from __future__ import annotations
@@ -28,7 +29,7 @@ from playbackward.evaluation.dumps import load_vocabulary, resolve_stem  # noqa:
 
 log = logging.getLogger("dump_examples")
 PAIRS = REPO_ROOT / "configs" / "asl" / "pairs_certified.csv"
-GALLERY = ("TAN", "LEND", "JOIN", "ERUPT1", "SUNRISE", "ALONE")   # the paper's gallery (Fig. 4)
+GALLERY = ("TAN", "LEND", "JOIN", "ERUPT1", "SUNRISE", "ALONE")   # the submitted version's gallery
 ROLES = {"M0": "ce", "M4s": "reverse"}
 
 

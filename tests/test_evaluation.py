@@ -384,7 +384,8 @@ def test_the_real_instrument_meets_the_contract():
 def test_the_outcome_decomposition_says_where_the_reversed_clip_goes_and_sums_to_one(tmp_path):
     """`--outcomes` splits the reversed clips of a pair into mate / keeps the original sign / other,
     from both sides of the pair, and the three shares sum to one; the mate share is the pair's
-    `mate_top1_reversed`, so Fig. 5 and Table 3 read the same number."""
+    `mate_top1_reversed`, so the objective-by-model figure and the main reversal table read the same
+    number."""
     import eval_visual_pairs
 
     labels = np.array([0, 0, 1, 1, 2])

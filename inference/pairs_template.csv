@@ -1,5 +1,5 @@
 # A pair list is two uppercase glosses per row, spelled as ASL Citizen spells them; a gloss that is
 # not in the vocabulary is an error naming it, never a silent skip. The list in force is
-# configs/asl/pairs_certified.csv (38 human-certified pairs): pass it to example_02 as is. A new
+# configs/asl/pairs_certified.csv (38 verified pairs): pass it to example_02 as is. A new
 # list is fixed before it is scored, never extended after.
 gloss_a,gloss_b

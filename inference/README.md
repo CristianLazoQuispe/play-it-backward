@@ -45,10 +45,11 @@ the same positions and differ only in order; `torch.flip` would move the padding
 
 The mate's rank averaged over clips sits near chance (1,000 of 2,731) for every model; "mate in the
 top-5" has a base rate of 0.2 %. What works is **pair-restricted accuracy**: restrict the decision to
-the two glosses of a certified pair and read the reversed clip (chance 0.50; below 0.50 = the model
+the two glosses of a verified pair and read the reversed clip (chance 0.50; below 0.50 = the model
 answers the other member). `example_02` computes it with the **shuffled control** beside it: a fall
 under reversal that does not happen under the shuffle is about direction, not disorder. The paper's
-headline statistic (mate accuracy over all 19 Exact pairs) is computed by
+headline statistics (top-1 mate accuracy over the 2,731 glosses and the binary pair choice, pooled over
+the 442 clips of the 19 Exact pairs scored under the symmetric-gloss rule A) are computed by
 `scripts/eval/eval_visual_pairs.py` from the test dumps.
 
 ## The API
