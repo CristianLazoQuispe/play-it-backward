@@ -14,7 +14,7 @@ metadata_csv: ${PIB_DATA_ROOT}/ASL_Citizen/ASL_Citizen_metadata.csv
 
 # The 96-point pose HDF5s every pose host trains and reads on (`ASLCitizen2731_96-{Train,Val,Test}.hdf5`):
 # RTMPose/RTMW whole-body keypoints (rtmlib Wholebody, mode='performance', kpt_thr 2.5), the pose
-# released with the WholeBodyPose framework (Lazo-Quispe et al., ICMV 2025).
+# released with the WholeBodyPose framework (Lazo Quispe et al., ICMV 2025).
 # scripts/data/extract_pose96.py reproduces it from the videos.
 pose96_split_dir: ${PIB_DATA_ROOT}/pose96
 # Third-party code and published checkpoints (configs/assets.yaml), and the MediaPipe Holistic pose

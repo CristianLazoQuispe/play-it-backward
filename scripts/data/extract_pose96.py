@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Videos -> 96-keypoint pose HDF5, in the layout the pose trainers read.
 
-Reproduces the pose released with the authors' WholeBodyPose framework (Lazo-Quispe et al., ICMV
+Reproduces the pose released with the authors' WholeBodyPose framework (Lazo Quispe et al., ICMV
 2025), which every pose model of the paper reads: RTMPose/RTMW whole-body through rtmlib.
 
     python scripts/data/extract_pose96.py \

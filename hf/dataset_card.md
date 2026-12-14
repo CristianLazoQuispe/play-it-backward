@@ -197,7 +197,7 @@ use. Download it from there and accept those terms. The `video_name` column matc
 column of the official `splits/{train,val,test}.csv`.
 
 The pose models of the paper read the 96-point 2D pose of these clips released with the
-WholeBodyPose framework (Lazo-Quispe et al., ICMV 2025): RTMPose / RTMW whole-body keypoints
+WholeBodyPose framework (Lazo Quispe et al., ICMV 2025): RTMPose / RTMW whole-body keypoints
 (rtmlib `Wholebody`, `mode='performance'`, keypoint threshold 2.5) reduced to the 96 points of
 `layouts/points_96.csv`. `scripts/data/extract_pose96.py` in the code repository reproduces this
 extraction. This repository does not redistribute pose.
@@ -284,7 +284,7 @@ If you use the 96-point pose, cite WholeBodyPose:
 @inproceedings{lazo2026wholebodypose,
   title        = {WholeBodyPose: a unified end-to-end framework for sign language recognition and
                   pose-based training data},
-  author       = {Lazo-Quispe, Cristian and Castro-Cruz, Renato and Bejarano, Gissella and
+  author       = {Lazo Quispe, Cristian and Castro-Cruz, Renato and Bejarano, Gissella and
                   Salazar-Espinosa, Mauricio},
   booktitle    = {Eighteenth International Conference on Machine Vision (ICMV 2025)},
   volume       = {14114},

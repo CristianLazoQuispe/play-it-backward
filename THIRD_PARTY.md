@@ -39,7 +39,7 @@ credited below.
 ## Pose data
 
 The 96-point ASL-Citizen pose every pose host reads is the pose released with the authors'
-WholeBodyPose framework: Lazo-Quispe, Castro-Cruz, Bejarano and Salazar-Espinosa, *WholeBodyPose: a
+WholeBodyPose framework: Lazo Quispe, Castro-Cruz, Bejarano and Salazar-Espinosa, *WholeBodyPose: a
 unified end-to-end framework for sign language recognition and pose-based training data*, ICMV 2025
 (SPIE vol. 14114, 2026). It runs RTMPose/RTMW whole-body through rtmlib;
 `scripts/data/extract_pose96.py` reproduces it from the videos. Like the videos, it is a derivative of

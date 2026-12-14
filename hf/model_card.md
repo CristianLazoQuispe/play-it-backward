@@ -78,7 +78,7 @@ that the evaluation scripts find the files.
 Parameter counts are at 2,731 glosses. SPOTER, SPOTER+PE and BiGRU are counted at 100 glosses.
 
 The pose models read the 96-point 2D pose of ASL-Citizen released with the WholeBodyPose framework
-(Lazo-Quispe et al., ICMV 2025): RTMPose / RTMW whole-body keypoints (rtmlib `Wholebody`,
+(Lazo Quispe et al., ICMV 2025): RTMPose / RTMW whole-body keypoints (rtmlib `Wholebody`,
 `mode='performance'`, keypoint threshold 2.5) reduced to 96 points. `scripts/data/extract_pose96.py`
 in the code repository reproduces this extraction.
 
@@ -231,7 +231,7 @@ Please also cite the dataset the models were trained on and the pose framework t
 @inproceedings{lazo2026wholebodypose,
   title        = {WholeBodyPose: a unified end-to-end framework for sign language recognition and
                   pose-based training data},
-  author       = {Lazo-Quispe, Cristian and Castro-Cruz, Renato and Bejarano, Gissella and
+  author       = {Lazo Quispe, Cristian and Castro-Cruz, Renato and Bejarano, Gissella and
                   Salazar-Espinosa, Mauricio},
   booktitle    = {Eighteenth International Conference on Machine Vision (ICMV 2025)},
   volume       = {14114},

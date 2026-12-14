@@ -40,7 +40,7 @@ assets:
   - asset_id: asl_pose_96
     dataset_or_model: ASL-Citizen 96-keypoint whole-body pose (RTMPose/RTMW), one HDF5 per split
     official_source: >-
-      released with the WholeBodyPose framework (Lazo-Quispe et al., ICMV 2025);
+      released with the WholeBodyPose framework (Lazo Quispe et al., ICMV 2025);
       reproduced from the videos by scripts/data/extract_pose96.py
     license_or_terms: derivative of ASL-Citizen; same terms (not redistributed here)
     access: DIRECT

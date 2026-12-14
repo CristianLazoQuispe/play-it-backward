@@ -61,7 +61,7 @@ signer, external to the model's development.
 ## Pose, and how the demo differs from the paper
 
 - The paper's models read the 96-point pose of ASL-Citizen released with the authors' WholeBodyPose
-  framework (Lazo-Quispe et al., ICMV 2025). That pose is RTMPose / RTMW whole-body from rtmlib
+  framework (Lazo Quispe et al., ICMV 2025). That pose is RTMPose / RTMW whole-body from rtmlib
   `Wholebody(mode='performance')`, keypoint threshold 2.5, and `pose96.py` reproduces it.
 - On the free CPU this demo defaults to `mode='lightweight'`; it also offers `balanced` and
   `performance`. The lighter modes emit scores on a different scale, so their thresholds were
@@ -128,7 +128,7 @@ show one signer on webcam framing with the upper body and both hands in view.
 @inproceedings{lazo2026wholebodypose,
   title        = {WholeBodyPose: a unified end-to-end framework for sign language recognition and
                   pose-based training data},
-  author       = {Lazo-Quispe, Cristian and Castro-Cruz, Renato and Bejarano, Gissella and
+  author       = {Lazo Quispe, Cristian and Castro-Cruz, Renato and Bejarano, Gissella and
                   Salazar-Espinosa, Mauricio},
   booktitle    = {Eighteenth International Conference on Machine Vision (ICMV 2025)},
   volume       = {14114},

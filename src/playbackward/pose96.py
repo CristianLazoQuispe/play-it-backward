@@ -1,7 +1,7 @@
 """The 96-keypoint pose representation every pose model of the paper reads, from a whole-body estimate.
 
 The paper's pose is the 2D whole-body pose released with the authors' WholeBodyPose framework
-(Lazo-Quispe et al., ICMV 2025): RTMPose/RTMW whole-body through rtmlib, cut to 96 points. This module
+(Lazo Quispe et al., ICMV 2025): RTMPose/RTMW whole-body through rtmlib, cut to 96 points. This module
 reproduces it (99.93% agreement on the detected points of a test clip). Three stages, each a port of
 the WholeBodyPose pipeline that produced the paper's HDF5 files:
 
