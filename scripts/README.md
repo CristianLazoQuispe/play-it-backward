@@ -21,7 +21,7 @@ resolved under `PIB_DATA_ROOT`); outputs go under `PIB_OUTPUT_ROOT` (see `.env.e
 | `eval/` | `dump_signclip.py` | the published SignCLIP read with the four orders (similarity to the 2,731 gloss prompts) | `runs_external/{stem}_test_*` |
 | `eval/` | `check_host_dumps.py` | validates a model's five dumps and record against `data/splits/asl_citizen_test.csv` | -- |
 | `eval/` | `eval_topk.py` | top-k, same-answer rate per order, direction specificity, two arms on the same clips | `--json` (`probe/topk_*.json`) |
-| `eval/` | `eval_visual_pairs.py` | the mate statistic on ASL-Citizen-Rev38, block shuffle beside it; `--outcomes` per clip | `--json` (`probe/pairs_*.json`) |
+| `eval/` | `eval_visual_pairs.py` | the mate and binary statistics and agreement on ASL-Citizen-Rev38 (symmetric-gloss rule A by default, `--symmetric`), block shuffle beside them; `--outcomes` per clip | `--json` (`probe/pairs_*.json`) |
 | `eval/` | `probe_occlusion.py` | the border check (`docs/paper/protocol.md` § Checks): inner windows vs. borders, validation only by default | `probe/*.json` |
 | `eval/` | `dump_examples.py` | per-clip answers for the paper's example figure, from the cached test logits | `examples.json` |
 
