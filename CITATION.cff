@@ -2,6 +2,7 @@ cff-version: 1.2.0
 message: "If you use this code or the ASL-Citizen-Rev38 annotation layer, please cite the paper below."
 title: "Play It Backward: Do Sign Language Recognizers Read the Direction of Time?"
 type: software
+abstract: "A diagnostic that plays each test clip backward and scores the answer against the sign the reversed clip has become, with ASL-Citizen-Rev38, 38 reversal pairs on the official ASL-Citizen test split verified by a Deaf native ASL signer. Accepted at VISAPP 2027."
 license: MIT
 repository-code: "https://github.com/CristianLazoQuispe/play-it-backward"
 url: "https://cristianlazoquispe.github.io/play-it-backward/"
@@ -53,7 +54,4 @@ preferred-citation:
   publisher:
     name: "SCITEPRESS"
   year: 2027
-  # TODO(camera-ready): the paper is under review; confirm the venue on acceptance.
-  # TODO(camera-ready): add `doi:` once SCITEPRESS assigns it.
-  # TODO(camera-ready): add `start:` / `end:` page numbers and `volume:`.
-  # TODO(camera-ready): confirm the conference edition number in `collection-title`.
+  # TODO(camera-ready): add `doi:` and `start:` / `end:` pages (and `volume:`) once SCITEPRESS assigns them.

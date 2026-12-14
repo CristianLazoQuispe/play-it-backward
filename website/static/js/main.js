@@ -69,15 +69,22 @@
       '<div class="ex-tag rev">reversed<small>last frame first</small></div>' +
       '<div class="ex-in">' + stripHTML(true) + '<p>the same clip of <span class="gl">' + esc(A) + '</span>, played backward</p></div>' +
       '<div class="ex-arr">' + ARROW + '</div>' +
-      '<div class="ex-out"><span class="g" style="color:var(--rev)">' + esc(B) + '</span><small>the mate (chance 1 / 2,731)</small></div>';
-    var kc = Math.round(p.ce * p.n / 100), km = Math.round(p.mg * p.n / 100);
+      (p.symg === A
+        ? '<div class="ex-out"><span class="g">' + esc(A) + '</span><small>a temporally symmetric gloss reads as itself: not scored (rule A)</small></div>'
+        : '<div class="ex-out"><span class="g" style="color:var(--rev)">' + esc(B) + '</span><small>the mate (chance 1 / 2,731)</small></div>');
+    var ns = p.ns || p.n;
+    var kc = Math.round(p.ce * ns / 100), km = Math.round(p.mg * ns / 100);
     function bar(label, pct, k, color) {
       return '<div class="bar-row"><span class="lbl">' + label + '</span>' +
         '<span class="track"><span class="fill" style="width:' + pct + '%;background:' + color + '"></span></span>' +
-        '<span class="v">' + Math.round(pct) + '%<small>' + k + ' / ' + p.n + '</small></span></div>';
+        '<span class="v">' + Math.round(pct) + '%<small>' + k + ' / ' + ns + '</small></span></div>';
     }
-    meas.innerHTML = '<p>PocketSign on the ' + p.n + ' test clips of <span class="gl">' + esc(p.a) + '</span> and <span class="gl">' + esc(p.b) +
-      '</span>, each played backward: share answered as the mate' + (p.sym ? ' († one gloss of this pair is temporally symmetric)' : '') + '.</p>' +
+    var other = p.symg === p.a ? p.b : p.a;
+    meas.innerHTML = (p.symg
+      ? '<p>PocketSign on the ' + ns + ' test clips of <span class="gl">' + esc(other) + '</span>, each played backward: share answered as the mate <span class="gl">' + esc(p.symg) +
+        '</span> († ' + esc(p.symg) + ' is temporally symmetric, so this pair is scored one way only; rule A).</p>'
+      : '<p>PocketSign on the ' + ns + ' test clips of <span class="gl">' + esc(p.a) + '</span> and <span class="gl">' + esc(p.b) +
+        '</span>, each played backward: share answered as the mate.</p>') +
       bar('CE (reference)', p.ce, kc, 'var(--ce)') +
       bar('+ reverse negative', p.mg, km, 'var(--rn)');
   }
