@@ -6,7 +6,6 @@ Plain HTML/CSS/vanilla JS: no build step, no framework. External resources: Goog
 from cdnjs (pinned, with SRI). Every asset path is relative, so the page works from any sub-path. The layout
 follows the usual academic project page (Nerfies style): light theme only, one centred column.
 
-The page is not indexed yet: `index.html` carries
 The page is public and indexable (`robots.txt` allows every path).
 
 ## Preview

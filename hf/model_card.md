@@ -13,7 +13,7 @@ datasets:
 # Play It Backward: checkpoints and readouts
 
 Checkpoints and metric readouts for **"Play It Backward: Do Sign Language Recognizers Read the
-Direction of Time?"** (VISAPP 2027).
+Direction of Time?"** (VISAPP 2027, accepted).
 
 | Resource | Link |
 | --- | --- |

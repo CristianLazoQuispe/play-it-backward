@@ -489,7 +489,7 @@ HEADER = f"""
   <h1 class="pib-title">Play It Backward: Do Sign Language Recognizers Read the Direction of Time?</h1>
   <p class="pib-authors">{", ".join(f'<span>{_e(n)}<sup>{s}</sup></span>' for n, s in AUTHORS)}</p>
   <p class="pib-affils">{"".join(f'<span><sup>{s}</sup>{_e(a)}</span>' for s, a in AFFILS)}</p>
-  <p class="pib-venue"><span class="pib-pill">VISAPP 2027</span></p>
+  <p class="pib-venue"><span class="pib-pill">VISAPP 2027 &middot; accepted</span></p>
   <nav class="pib-links" aria-label="Project links">{_links_html()}</nav>
 </header>
 <p class="pib-lead">Played backward, <b>PROMOTE</b> looks like <b>DEMOTE</b>. Pick an example or sign

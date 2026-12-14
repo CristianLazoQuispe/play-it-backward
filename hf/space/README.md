@@ -18,7 +18,7 @@ datasets:
 
 # Play It Backward: the reversal test, live
 
-Demo for *Play It Backward: Do Sign Language Recognizers Read the Direction of Time?* (VISAPP 2027).
+Demo for *Play It Backward: Do Sign Language Recognizers Read the Direction of Time?* (VISAPP 2027, accepted).
 
 Cristian Lazo Quispe (Universidad Nacional de Ingeniería, Peru), Marieth Franciss Perez Zevallos
 (Universidad Nacional del Centro del Perú, Peru), Alytza Thalía Cano Rodríguez (Universidad Nacional

@@ -67,7 +67,7 @@ recognizer can be tested on whether it reads the direction of a movement and not
 sensitive to frame order.
 
 It accompanies the paper *Play It Backward: Do Sign Language Recognizers Read the Direction of
-Time?* (VISAPP 2027).
+Time?* (VISAPP 2027, accepted).
 
 **No video, pose or frame of ASL-Citizen is in this repository.** It holds clip ids, glosses, label
 indices, split membership, the pair annotations and the 96-keypoint skeleton layout. To run the test
