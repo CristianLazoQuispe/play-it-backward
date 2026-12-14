@@ -13,31 +13,34 @@ datasets:
 # Play It Backward: checkpoints and readouts
 
 Checkpoints and metric readouts for **"Play It Backward: Do Sign Language Recognizers Read the
-Direction of Time?"** (under review).
+Direction of Time?"** (VISAPP 2027).
 
 | Resource | Link |
 | --- | --- |
-| Paper | coming soon |
+| Paper | VISAPP 2027 (PDF coming soon) |
 | Code | https://github.com/CristianLazoQuispe/play-it-backward |
 | Project page | https://cristianlazoquispe.github.io/play-it-backward/ |
 | Dataset | https://huggingface.co/datasets/CristianLazoQuispe/ASL-Citizen-Rev38 |
 | Demo | https://huggingface.co/spaces/CristianLazoQuispe/play-it-backward |
 
 Top-1 accuracy cannot tell whether a sign recognizer reads the direction of a movement, which is
-what separates PROMOTE from DEMOTE. The paper adds a test for it. Every test clip is played backward
-and the answer is scored against the sign the clip turns into. As a control for disorder, the same
-frames are also shuffled in blocks. The expected answers come from
+what separates PROMOTE from DEMOTE. The paper proposes a diagnostic for it, the reversal test. Every
+test clip is played backward and the answer is scored against the sign the clip turns into. As a
+control for disorder, the same frames are also shuffled in blocks. The expected answers come from
 [ASL-Citizen-Rev38](https://huggingface.co/datasets/CristianLazoQuispe/ASL-Citizen-Rev38). It
-contains 38 human-certified reversal pairs (19 Exact, 19 Almost Exact) on the official ASL-Citizen
-test split. The 19 Exact pairs, which cover 467 test clips, are scored.
+contains 38 reversal pairs (19 Exact, 19 Almost Exact) on the official ASL-Citizen test split,
+verified by a Deaf native ASL signer, one of the authors (L.U.), who took no part in developing the
+models. The 19 Exact pairs (467 test clips) are scored; two of them contain a temporally symmetric
+gloss (KICK1, ERUPT1) and are scored one-sided (rule A), which leaves 442 scored clips.
 
-The top level of this repository holds every checkpoint behind a number the paper prints, together
-with the readout JSONs those tables are generated from. Runs that were trained with the same
-recipes but are not reported in the paper are under [`supplementary/`](supplementary/README.md).
+The four training objectives are positive controls for the test, not proposed methods. The top level
+of this repository holds the seed-379 checkpoints of every model in the paper, together with the
+readout JSONs the tables are generated from. The other seeds (500 and 42) are under
+[`supplementary/`](supplementary/README.md); for PocketSign and VideoMAE-B the paper reports them in
+its seed table (mean ± s.d.), and for TGCN and GCN-BERT it quotes the CE run at seed 500.
 
-**Training objective (Eq. 1 of the paper).** All four models of a host are trained with
-cross-entropy on the forward clip. The two ranking arms add a soft-margin term against a negative
-built from the clip itself:
+**Training objective.** All four models of a host are trained with cross-entropy on the forward
+clip. The two ranking arms add a soft-margin term against a negative built from the clip itself:
 
 $$
 \mathcal{L} = \mathcal{L}_{\text{CE}}(v) + \lambda\,\frac{1}{N}\sum_{i=1}^{N}\operatorname{softplus}\!\left(\frac{s^{-}_i - s^{+}_i + \gamma}{\tau}\right),
@@ -82,39 +85,45 @@ The pose models read the 96-point 2D pose of ASL-Citizen released with the Whole
 `mode='performance'`, keypoint threshold 2.5) reduced to 96 points. `scripts/data/extract_pose96.py`
 in the code repository reproduces this extraction.
 
-## Key results (Table 3 of the paper, ASL-Citizen test, seed 379)
+## Key results (ASL-Citizen test, seed 379)
 
-The reversal test on PocketSign. "mate" is the share of reversed clips of the 19 Exact pairs for
-which the model names the certified mate gloss. It is pooled over the 467 clips, not averaged over
-pairs.
+The reversal test on PocketSign, from the paper's main reversal table. "all" is top-1 on the 32,941
+test clips; "agree" the share of all test clips whose reversed answer equals the forward one. "mate"
+is the share of reversed clips of the 19 Exact pairs for which the model names the verified mate over
+the 2,731 glosses, and "bin" the binary choice between the two glosses of the pair (chance 0.5), both
+pooled over the N' = 442 clips scored under rule A.
 
-| PocketSign | top-1 (all) | reversed top-1 (all, lower is better) | mate (higher is better) |
-| --- | --- | --- | --- |
-| CE (reference), `M0` | 0.719 | 0.502 | 0.426 |
-| + reverse negative, `M4s` | **0.730** | **0.342** | **0.505** |
-| + shuffle negative, `M25` | 0.722 | 0.427 | 0.488 |
-| + reversal invariance, `M26` | 0.711 | 0.588 | 0.334 |
+| PocketSign | top-1 (all) | reversed agree | mate (higher is better) | bin (higher is better) |
+| --- | --- | --- | --- | --- |
+| CE (reference), `M0` | 0.719 | 0.621 | 0.432 | 0.600 |
+| + reverse negative, `M4s` | **0.730** | 0.406 | **0.520** | **0.762** |
+| + shuffle negative, `M25` | 0.722 | 0.515 | 0.502 | 0.710 |
+| + reversal invariance, `M26` | 0.711 | 0.750 | 0.344 | 0.475 |
 
-The reverse negative raises the mate rate from 43% to 51%, and top-1 goes from 0.719 to 0.730.
-Reading direction decides so few clips that it could raise global top-1 by at most 0.3 points. The
-other tables are in the paper: Table 3 also covers TGCN, GCN-BERT and VideoMAE-B, Table 5 covers
-Chirality in Action, and Tables 6 and 7 cover the 100-gloss vocabularies. `MANIFEST.csv` records the
-paper table each file backs.
+The reverse negative raises the mate rate from 43.2% to 52.0% (44.3% to 51.4% over seeds 379, 500 and
+42), and top-1 goes from 0.719 to 0.730. This contrast is in-sample: PocketSign + reverse negative
+proposed the candidate pairs. Reading direction on these pairs could raise global top-1 by at most
+0.27 points (90 forward errors on the 442 scored clips, over 32,941). The paper's other tables cover
+TGCN, GCN-BERT, VideoMAE-B and the published checkpoints, the seeds, Chirality in Action and the
+100-gloss vocabularies; all of them are reproduced in the code repository's
+[`docs/paper/results.md`](https://github.com/CristianLazoQuispe/play-it-backward/blob/main/docs/paper/results.md).
+`MANIFEST.csv` records the table each file backs (`paper_table`; the labels name the reversal test,
+CiA, WLASL100, ASL-Citizen-100 or supplementary).
 
 ## Layout
 
 ```
-pose_aslcitizen2731/{pocketsign,tgcn,gcn_bert}/   ASL-Citizen, 2,731 glosses, seed 379 (Table 3)
-video_aslcitizen2731/videomae_base/               VideoMAE-B, ASL-Citizen, seed 379 (Table 3)
+pose_aslcitizen2731/{pocketsign,tgcn,gcn_bert}/   ASL-Citizen, 2,731 glosses, seed 379 (reversal test)
+video_aslcitizen2731/videomae_base/               VideoMAE-B, ASL-Citizen, seed 379 (reversal test)
 video_cia/{ssv2,charades,epic}/                   VideoMAE-B on Chirality in Action, seed 379
-                                                  (Table 5)
-pose_wlasl100/<host>/                             WLASL100, 3 seeds (Table 6)
-pose_aslcitizen100/<host>/                        ASL-Citizen-100, 3 seeds (Table 7)
+pose_wlasl100/<host>/                             WLASL100, 3 seeds (100-gloss results)
+pose_aslcitizen100/<host>/                        ASL-Citizen-100, 3 seeds (100-gloss results)
 results/runs_slr/  results/runs_video/            per-run records (best val epoch, config, params)
-results/probe/                                    the topk_* readouts Tables 3, 6 and 7 are
+results/probe/                                    the topk_* readouts the top-1 columns are
                                                   generated from
 vocab/                                            gloss lists in each model's output-column order
-supplementary/                                    runs and readouts not reported in the paper
+supplementary/                                    seeds 500 and 42 at 2,731 glosses (PocketSign and
+                                                  VideoMAE-B: the paper's seed table) and other runs
 MANIFEST.csv                                      path, table, host, arm, seed, size, sha256,
                                                   val/test top-1
 ```
@@ -123,13 +132,14 @@ Each file keeps its original training name, `{arm}_{host}_{dataset}_seed{seed}{t
 evaluation scripts look for exactly these names. Notes on the names:
 
 - On TGCN and GCN-BERT, the auxiliary arms come from the BatchNorm-fixed re-run (`_bnfix`).
-- The VideoMAE-B tag `_full16` is historical: these runs read 32 frames.
+- The VideoMAE-B tag `_full16` is historical: these runs read 32 frames, as the paper states.
 - `_best.pth` is the epoch with the best validation top-1. The test split was never used for
   selection.
 
-The top-1 columns of Tables 3, 6 and 7 can be rebuilt from `results/probe/topk_*.json` without a
-GPU. The reversed-clip mate rates of Table 3 and the binary metrics of Table 5 need per-clip
-predictions. Recompute them with the code repository (`scripts/eval/`) from the checkpoints.
+The top-1 columns of the reversal-test and 100-gloss tables can be rebuilt from
+`results/probe/topk_*.json` without a GPU. The reversed-clip mate and binary rates and the CiA binary
+metrics need per-clip predictions. Recompute them with the code repository (`scripts/eval/`,
+`eval_visual_pairs.py --symmetric one-sided` for rule A) from the checkpoints.
 
 ## Usage
 
@@ -141,8 +151,8 @@ export PIB_OUTPUT_ROOT=$PWD/outputs
 # PocketSign CE and + reverse negative at seed 379, with their run records (sha256-verified):
 python scripts/download_checkpoints.py --host pocketsign --arm M0 M4s --seed 379 \
     --dataset ASLCitizen2731
-# Every checkpoint of one table, or the readouts only:
-python scripts/download_checkpoints.py --table "Table 3"
+# Every checkpoint of one table (matched against MANIFEST.csv `paper_table`), or the readouts only:
+python scripts/download_checkpoints.py --table "reversal test"
 python scripts/download_checkpoints.py --kind readout record vocab
 ```
 
@@ -172,14 +182,15 @@ expects 32 letterboxed frames at 224 px.
   vocabulary, trained on ASL-Citizen. They are not a translation system and must not be used to make
   decisions about people.
 - A reversed clip is a synthetic control, not natural signing. A higher mate rate shows that the
-  model reads the direction of the movement on the certified pairs. It does not show better
+  model reads the direction of the movement on the verified pairs. It does not show better
   recognition of real signing.
-- The results come from one recipe per host. The paper's body uses seed 379, and the 100-gloss
-  tables of the appendix use three seeds (379, 42, 500). The 2,731-gloss runs at seeds 500 and 42
-  are under `supplementary/` and are not reported in the paper.
+- The results come from one recipe per host. The main reversal table uses seed 379; the seed table
+  reports PocketSign and VideoMAE-B over seeds 379, 500 and 42 (those checkpoints are under
+  `supplementary/`), and the 100-gloss tables use the same three seeds. TGCN and GCN-BERT are
+  reported at seed 379, with one further CE run at seed 500.
 - Chirality in Action publishes no test split. The paper reads the authors' validation split, and
-  the CiA checkpoints (best epoch, early stopping) were selected on that same split, so Table 5 has
-  no held-out test.
+  the CiA checkpoints (best epoch, early stopping) were selected on that same split, so the
+  Chirality in Action results have no held-out test.
 - TGCN + shuffle negative at 2,731 glosses: the loss became NaN from epoch 60 under fp16. The
   released checkpoint is its best validation epoch, epoch 50.
 - The ASL-Citizen signers are not representative of all ASL users. Accuracy differs across signers
@@ -203,14 +214,15 @@ authors' [SignCLIP / MMPT code](https://github.com/J22Melody/fairseq/tree/main/e
 ## Citation
 
 ```bibtex
-% TODO(camera-ready): the paper is under review; update booktitle, pages and DOI after the decision.
+% TODO(camera-ready): add pages and doi once SCITEPRESS assigns them.
 @inproceedings{lazoquispe2027playitbackward,
   title     = {Play It Backward: Do Sign Language Recognizers Read the Direction of Time?},
   author    = {Lazo Quispe, Cristian and Perez Zevallos, Marieth Franciss and
                Cano Rodr{\'i}guez, Alytza Thal{\'i}a and Umberger, Larry and Bejarano, Gissella},
   booktitle = {Proceedings of the International Conference on Computer Vision Theory and
-               Applications (VISAPP 2027)},
-  year      = {2027}
+               Applications (VISAPP)},
+  year      = {2027},
+  publisher = {SCITEPRESS}
 }
 ```
 

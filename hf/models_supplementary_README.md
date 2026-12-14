@@ -1,10 +1,12 @@
-# supplementary/: not reported in the paper
+# supplementary/: the other seeds and extra runs
 
-Everything in this folder is **not reported in the paper**. These are extra runs and readouts from
-the same recipes as the paper's checkpoints. They are released so that the paper's runs can be read
-alongside the other seeds and probes trained with them. No table, figure or number in the paper is
-computed from these files. The checkpoints the paper prints are at the top level of this
-repository.
+This folder holds the runs at seeds 500 and 42 and other runs and readouts from the same recipes as
+the paper's seed-379 checkpoints, which are at the top level of this repository. In the camera-ready
+paper, the PocketSign and VideoMAE-B checkpoints at seeds 500 and 42 enter the seed table (mean ± s.d.
+over seeds 379, 500 and 42), and the TGCN and GCN-BERT CE runs at seed 500 are quoted in the text
+(mate rate 43.2% and 8.8%). Those pair-level numbers come from re-reading these checkpoints on the 927
+Rev38 clips, not from the readouts stored here. The rest of the folder (readouts, probes, test-read
+summaries, the other TGCN and GCN-BERT arms) is not reported in the paper.
 
 ```
 supplementary/pose_aslcitizen2731/pocketsign/     PocketSign, 2,731 glosses, 4 arms x seeds 500 and 42
@@ -19,7 +21,8 @@ supplementary/results/test_read/<read>/summary.csv one-time test reads, kept as 
 
 Notes:
 
-- The seed-42 PocketSign runs at 2,731 glosses were trained but never read on the test split.
+- The seed-42 PocketSign runs at 2,731 glosses were never read on the full test split; the paper's
+  seed table reads them on the 927 Rev38 clips only.
 - The `test_read` summaries also list exploratory recipes whose checkpoints are not released, for
   example `_sx3nf`, `_border_bnfix`, `kaggle*` or `openhands_bert`. These rows are kept as logged.
 - `results/probe/blindness_2731_test_rerun.json` uses the earlier arm codes `B0`, `B2`, `B4s` and
@@ -32,5 +35,6 @@ Notes:
     pre-fix runs were removed from the `test_read` summaries.
 
 Every file is listed in the top-level `MANIFEST.csv`, with `paper_table` set to
-`supplementary (not reported in the paper)`. To fetch these files with the code repository, run
+`supplementary (not reported in the paper)`, a label written before the camera-ready added the seed
+table. To fetch these files with the code repository, run
 `python scripts/download_checkpoints.py --table supplementary`.

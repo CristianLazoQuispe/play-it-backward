@@ -18,7 +18,7 @@ datasets:
 
 # Play It Backward: the reversal test, live
 
-Demo for *Play It Backward: Do Sign Language Recognizers Read the Direction of Time?* (under review).
+Demo for *Play It Backward: Do Sign Language Recognizers Read the Direction of Time?* (VISAPP 2027).
 
 Cristian Lazo Quispe (Universidad Nacional de Ingeniería, Peru), Marieth Franciss Perez Zevallos
 (Universidad Nacional del Centro del Perú, Peru), Alytza Thalía Cano Rodríguez (Universidad Nacional
@@ -27,7 +27,7 @@ Contact: clazoq@uni.pe
 
 | Resource | Link |
 | --- | --- |
-| Paper | coming soon |
+| Paper | VISAPP 2027 (PDF coming soon) |
 | Code | https://github.com/CristianLazoQuispe/play-it-backward |
 | Project page | https://cristianlazoquispe.github.io/play-it-backward/ |
 | Dataset | https://huggingface.co/datasets/CristianLazoQuispe/ASL-Citizen-Rev38 |
@@ -46,17 +46,20 @@ Contact: clazoq@uni.pe
    input: **PocketSign**, **TGCN** and **GCN-BERT**, each as **CE (reference)** and **+ reverse
    negative** (trained against each clip's own reversed copy). *Compare all three* runs the six
    models on the same clip. As in the paper's evaluation, PocketSign reads the whole clip, while TGCN
-   and GCN-BERT read its centred 50-frame window and reverse time inside that window. GCN-BERT does
-   not use frame order, so its forward and reversed answers coincide: it is the test's order-blind
-   control.
+   and GCN-BERT read its centred 50-frame window and reverse time inside that window. GCN-BERT's
+   trained answers do not change with frame order (it has a trainable per-frame positional scalar, so
+   this invariance is learned), so its forward and reversed answers coincide: it shows what a model
+   that reads no direction looks like.
 4. The demo shows the top-5 for the clip and for the same clip played backward. If the predicted
    sign is one side of an ASL-Citizen-Rev38 pair (for example PROMOTE ↔ DEMOTE), the mate is the
    expected answer for the reversed clip.
 5. An animated skeleton shows exactly what the models read, forward and reversed.
 
 ASL-Citizen-Rev38 has 38 reversal pairs (19 Exact, 19 Almost Exact) on the official ASL-Citizen test
-split. The pairs were graded by two annotators and certified pair by pair by a Deaf native ASL
-signer, external to the model's development.
+split. The pairs were graded by two annotators and verified pair by pair by a Deaf native ASL
+signer, one of the authors (L.U.), who took no part in developing the models. Two glosses, KICK1 and
+ERUPT1, are temporally symmetric: played backward they read as themselves, so their pairs are scored
+one way only (CANNOT→KICK1, MISSING→ERUPT1; the paper's rule A).
 
 ## Pose, and how the demo differs from the paper
 
@@ -81,7 +84,7 @@ signer, external to the model's development.
 - `examples/`: six WLASL clips with their precomputed keypoints (`.npz`), `examples.csv` (sources and
   sha1) and the WLASL licence, see `examples/README.md`.
 - `vocab_aslcitizen2731.json`: the 2,731 glosses in model column order (sorted Train glosses).
-- `pairs.csv`: the 38 certified reversal pairs of ASL-Citizen-Rev38 (CC BY 4.0). It keeps the
+- `pairs.csv`: the 38 verified reversal pairs of ASL-Citizen-Rev38 (CC BY 4.0). It keeps the
   columns `pair_id, gloss_a, gloss_b, stratum, scored, symmetric_side`.
 - `connections_96.csv`: the skeleton edges used for drawing.
 
@@ -104,14 +107,15 @@ show one signer on webcam framing with the upper body and both hands in view.
 ## Citation
 
 ```bibtex
-% TODO(camera-ready): the paper is under review; update booktitle, pages and DOI after the decision.
+% TODO(camera-ready): add pages and doi once SCITEPRESS assigns them.
 @inproceedings{lazoquispe2027playitbackward,
   title     = {Play It Backward: Do Sign Language Recognizers Read the Direction of Time?},
   author    = {Lazo Quispe, Cristian and Perez Zevallos, Marieth Franciss and
                Cano Rodr{\'i}guez, Alytza Thal{\'i}a and Umberger, Larry and Bejarano, Gissella},
   booktitle = {Proceedings of the International Conference on Computer Vision Theory and
-               Applications (VISAPP 2027)},
-  year      = {2027}
+               Applications (VISAPP)},
+  year      = {2027},
+  publisher = {SCITEPRESS}
 }
 
 @inproceedings{desai2023aslcitizen,

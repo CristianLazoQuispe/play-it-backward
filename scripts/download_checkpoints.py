@@ -10,9 +10,9 @@ under ``$PIB_OUTPUT_ROOT`` with the ORIGINAL file names the evaluation scripts e
 Selection works on ``MANIFEST.csv`` of the model repo; every filter accepts several values and
 host names may be given as in the code (``signert``) or as in the paper (``PocketSign``).
 
-    python scripts/download_checkpoints.py --list --table "Table 3"
+    python scripts/download_checkpoints.py --list --table "reversal test"
     python scripts/download_checkpoints.py --host pocketsign --arm M0 M4s --seed 379 --dataset ASLCitizen2731
-    python scripts/download_checkpoints.py --table "Table 6"            # WLASL100, all hosts / arms / seeds
+    python scripts/download_checkpoints.py --table WLASL100             # WLASL100, all hosts / arms / seeds
     python scripts/download_checkpoints.py --kind readout record vocab  # rebuild tables without a GPU
     python scripts/download_checkpoints.py --all
 
@@ -163,8 +163,8 @@ def main(argv=None) -> None:
     ap.add_argument(
         "--table",
         nargs="+",
-        help='paper table as printed in the PDF: "Table 3" (reversal test), "Table 5" (CiA), '
-        '"Table 6" (WLASL100), "Table 7" (ASL-Citizen-100), or "supplementary" (runs not in the paper)',
+        help='a substring of the MANIFEST.csv `paper_table` label: "reversal test", "CiA", "WLASL100", '
+        '"ASL-Citizen-100", or "supplementary" (seeds 500 and 42 and the other extra runs)',
     )
     ap.add_argument("--host", nargs="+", help="pocketsign tgcn gcn_bert spoter spoter_pe bigru videomae_base")
     ap.add_argument(

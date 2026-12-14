@@ -58,7 +58,8 @@ configs:
 
 # ASL-Citizen-Rev38
 
-**ASL-Citizen-Rev38** is a human-certified annotation layer of **38 reversal pairs** on the official
+**ASL-Citizen-Rev38** is an annotation layer of **38 reversal pairs**, verified by a Deaf native ASL
+signer, on the official
 [ASL-Citizen](https://www.microsoft.com/en-us/research/project/asl-citizen/) test split. In a
 reversal pair, one sign played backward looks like the other sign: PROMOTE played backward reads as
 DEMOTE, SUNRISE as SUNSET, BORROW as LEND. The layer gives a reversed clip an expected answer, so a
@@ -66,7 +67,7 @@ recognizer can be tested on whether it reads the direction of a movement and not
 sensitive to frame order.
 
 It accompanies the paper *Play It Backward: Do Sign Language Recognizers Read the Direction of
-Time?* (under review).
+Time?* (VISAPP 2027).
 
 **No video, pose or frame of ASL-Citizen is in this repository.** It holds clip ids, glosses, label
 indices, split membership, the pair annotations and the 96-keypoint skeleton layout. To run the test
@@ -74,7 +75,7 @@ you need the ASL-Citizen videos from Microsoft Research (see [Getting the videos
 
 | Resource | Link |
 |---|---|
-| Paper | *Play It Backward: Do Sign Language Recognizers Read the Direction of Time?*, under review (link coming soon) |
+| Paper | *Play It Backward: Do Sign Language Recognizers Read the Direction of Time?*, VISAPP 2027 (PDF coming soon) |
 | Code | https://github.com/CristianLazoQuispe/play-it-backward |
 | Project page | https://cristianlazoquispe.github.io/play-it-backward/ |
 | Models | https://huggingface.co/CristianLazoQuispe/play-it-backward-models |
@@ -85,7 +86,8 @@ you need the ASL-Citizen videos from Microsoft Research (see [Getting the videos
 
 Top-1 accuracy over a closed vocabulary cannot tell whether a recognizer reads the direction of a
 movement, the one feature that separates PROMOTE from DEMOTE. The reversal test plays every test clip
-backward and scores the answer against the sign the clip has *become*. A model that reads direction
+backward and scores the answer against the sign the clip has *become*; it is a diagnostic, not a
+benchmark to optimise. A model that reads direction
 should answer DEMOTE for a reversed PROMOTE clip. A model that only uses frame order may change its
 answer under reversal without naming the mate sign. To separate reading direction from general
 sensitivity to disorder, the same frames are also shuffled in blocks as a control. A block-shuffled
@@ -99,9 +101,10 @@ clip has no expected mate.
 2. **Grading.** The candidates were graded by two annotators, who watched each one forward and
    reversed, side by side. They discarded 23 and graded the other **50** in consensus as *exact* or
    *almost exact*.
-3. **Certification.** All 50 pairs were certified pair by pair by a Deaf native ASL signer, external
-   to the model's development. He did not confirm **12** as pairs (their reasons are in
-   `pairs/pairs_dropped.csv`) and changed the grade of **8**. His comments are kept verbatim in
+3. **Verification.** All 50 pairs were verified pair by pair by a Deaf native ASL signer and sign
+   language recognition researcher, one of the authors (L.U.), who took no part in developing the
+   models. He did not confirm **12** as pairs (their reasons are in `pairs/pairs_dropped.csv`) and
+   changed the grade of **8**; the final list and grades are his. His comments are kept verbatim in
    `reviewer_comment`.
 
 Because a model proposed the candidates, the list is a **lower bound** on the reversal pairs of the
@@ -114,13 +117,19 @@ reversed clip gets no label, and neither does the mate.
 |---|---:|---:|---:|---|
 | Exact (reversed trajectory matches the mate) | 19 | 38 | 467 | yes |
 | Almost exact (handshape or movement detail differs) | 19 | 38 | 460 | no, described only |
-| **Total certified** | **38** | **76** | **927** | |
-| Candidates not confirmed at certification | 12 | 24 | | |
+| **Total verified** | **38** | **76** | **927** | |
+| Candidates not confirmed at verification | 12 | 24 | | |
 
-Two of the exact pairs contain a temporally symmetric gloss (CANNOT/KICK1, ERUPT1/MISSING;
-`symmetric_gloss = 1`). They are kept and scored with the rest, so the scored stratum is all 19 exact
-pairs: 38 glosses and 467 clips, which is 1.4% of the 32,941 test clips. The 467 clips come from 11
-test signers.
+The scored stratum is the 19 exact pairs: 38 glosses and 467 clips, which is 1.4% of the 32,941 test
+clips. The 467 clips come from 11 test signers.
+
+**Symmetric glosses.** Two glosses are strictly symmetric in time (`a_reversal_symmetric` /
+`b_reversal_symmetric` = `yes`): KICK1 and ERUPT1, both in exact pairs (CANNOT/KICK1, ERUPT1/MISSING;
+`symmetric_gloss = 1`). Played backward, a symmetric gloss reads as itself, although its partner can
+reverse into it: CANNOT played backward reads as KICK1, but KICK1 played backward still reads as KICK1.
+The paper's primary scoring rule (A) is therefore one-sided on these two pairs: it scores
+CANNOT→KICK1 and MISSING→ERUPT1 and skips the reversed clips of KICK1 and ERUPT1, which leaves
+**N' = 442 scored clips**. As a sensitivity check (rule B), both pairs are dropped: 17 pairs, 419 clips.
 
 Split tables included (ids and labels only):
 
@@ -135,28 +144,34 @@ sensitivity to order.
 
 ## Scoring rule
 
-For each of the 467 scored clips, a model over the 2,731 glosses is read three times:
+For each of the N' = 442 scored clips (rule A), a model over the 2,731 glosses is read three times:
 
 | Input | Label the test expects | Metric |
 |---|---|---|
 | forward clip | the recorded gloss (`gloss`) | top-1 accuracy |
-| reversed clip (frames in reverse order) | the certified mate (`mate_gloss`) | **mate accuracy** (chance 1/2,731) |
+| reversed clip (frames in reverse order) | the verified mate (`mate_gloss`) | **mate accuracy** (top-1 over 2,731 glosses, chance 1/2,731) and **binary** accuracy (the decision restricted to the two glosses of the pair, chance 0.5, ties count one half) |
 | block-shuffled clip (control) | the mate again | mate accuracy under shuffle, which should stay low |
 
+Separately, **agreement** is the share of clips whose top-1 answer is the same forward and reversed (or
+forward and shuffled); it says how much an input changes the answer, not whether the answer is right.
 A model reads direction when its mate accuracy on reversed clips is high and its mate accuracy on
-block-shuffled clips stays low. Mate accuracy is pooled over the 467 clips, not averaged over pairs.
-For example, in the paper (Table 3, seed 379), PocketSign trained with cross-entropy names the mate
-on 43% of the reversed clips. Adding the reverse negative raises this to 51%, while mate accuracy on
-shuffled clips stays near 17 to 18% and global top-1 goes from 0.719 to 0.730. Because direction is
-contrastive on so few clips, reading it perfectly could raise global top-1 by at most 0.3 points.
+block-shuffled clips stays low. Mate accuracy is pooled over the scored clips, not averaged over pairs.
+For example, in the paper (seed 379, rule A), PocketSign trained with cross-entropy names the mate on
+43.2% of the reversed clips (60.0% in the binary choice). Adding the reverse negative raises this to
+52.0% (76.2%; 44.3% to 51.4% over three seeds), while mate accuracy on shuffled clips stays near 17 to
+18% and global top-1 goes from 0.719 to 0.730. This contrast is in-sample, since the candidate pairs
+were mined from that model. Because direction is contrastive on so few clips, correcting every forward
+error on the 442 scored clips (90 for the reference) could raise global top-1 by at most 0.27 points.
+The code repository implements the rule as `scripts/eval/eval_visual_pairs.py --symmetric one-sided`
+(rule B: `drop`).
 
 ## Files
 
 | Path | Rows | Content |
 |---|---:|---|
-| `pairs/pairs_certified.csv` | 38 | The certified pairs (columns below) |
-| `pairs/pairs_dropped.csv` | 12 | Graded candidates not confirmed at certification, with the reason |
-| `rev38/rev38_test_clips.csv` | 467 | Every test clip of the 19 exact pairs |
+| `pairs/pairs_certified.csv` | 38 | The verified pairs (columns below) |
+| `pairs/pairs_dropped.csv` | 12 | Graded candidates not confirmed at verification, with the reason |
+| `rev38/rev38_test_clips.csv` | 467 | Every test clip of the 19 exact pairs (rule A skips the 25 clips of KICK1 and ERUPT1 as reversed sources) |
 | `splits/asl_citizen_2731/{train,val,test}.csv` | 40,154<br>10,304<br>32,941 | `row`, `video_name`, `gloss`, `label_idx`, `participant_id` |
 | `splits/aslcitizen100/{train,val,test}.csv` | 1,707<br>393<br>1,444 | same columns |
 | `splits/wlasl100/{train,val,test}.csv` | 1,442<br>338<br>258 | `row`, `video_name` (WLASL video id + `.mp4`), `gloss`, `label_idx` |
@@ -168,7 +183,7 @@ Columns of `pairs/pairs_certified.csv`:
 - `pair_id`, `gloss_a`, `gloss_b`; `stratum` (`exact` / `almost_exact`); `scored` (1 for the 19
   exact pairs); `symmetric_gloss` (1 if one gloss is temporally symmetric).
 - `grade_annotators`, `grade_final`, `grade_changed_by_reviewer`: the annotators' grade, the
-  certified grade, and whether certification changed it.
+  final grade, and whether verification changed it.
 - `a_reversal_symmetric`, `b_reversal_symmetric`: the annotators' judgement of whether the gloss,
   reversed, is still itself (`no` / `almost` / `yes`).
 - `seed_agreement_ab`, `seed_agreement_ba`: agreement among the three proposing seeds, **not**
@@ -243,14 +258,15 @@ redistribute any video, pose or frame.
 ## Citation
 
 ```bibtex
-% TODO(camera-ready): the paper is under review; update booktitle, pages and DOI after the decision.
+% TODO(camera-ready): add pages and doi once SCITEPRESS assigns them.
 @inproceedings{lazoquispe2027playitbackward,
   title     = {Play It Backward: Do Sign Language Recognizers Read the Direction of Time?},
   author    = {Lazo Quispe, Cristian and Perez Zevallos, Marieth Franciss and
                Cano Rodr{\'i}guez, Alytza Thal{\'i}a and Umberger, Larry and Bejarano, Gissella},
   booktitle = {Proceedings of the International Conference on Computer Vision Theory and
-               Applications (VISAPP 2027)},
-  year      = {2027}
+               Applications (VISAPP)},
+  year      = {2027},
+  publisher = {SCITEPRESS}
 }
 ```
 

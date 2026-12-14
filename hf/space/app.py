@@ -53,7 +53,7 @@ RECOGNIZERS = {
 DEFAULT_RECOGNIZER = "PocketSign"
 
 LINKS = [  # (label, url or None, icon)
-    ("Paper", None, "paper"),  # TODO: camera-ready / arXiv link after the decision
+    ("Paper", None, "paper"),  # VISAPP 2027; no public PDF yet, so the button reads "soon"
     ("Code", "https://github.com/CristianLazoQuispe/play-it-backward", "code"),
     ("Project page", "https://cristianlazoquispe.github.io/play-it-backward/", "page"),
     ("Dataset", "https://huggingface.co/datasets/CristianLazoQuispe/ASL-Citizen-Rev38", "data"),
@@ -80,6 +80,17 @@ def _load_pairs():
 
 
 MATE, PAIR_INFO, PAIR_ROWS = _load_pairs()
+# The two temporally symmetric glosses (sym_a / sym_b = Simetrico in configs/asl/pairs_certified.csv of the
+# code repository): played backward they read as themselves, so under the paper's rule A their reversed
+# clips have no mate to name; only CANNOT->KICK1 and MISSING->ERUPT1 are scored.
+SYMMETRIC = frozenset({"KICK1", "ERUPT1"})
+
+
+def expected_mate(gloss: str | None) -> str | None:
+    """The mate a reversed clip of `gloss` should be read as, or None (no pair, or a symmetric gloss)."""
+    if not gloss or gloss in SYMMETRIC:
+        return None
+    return MATE.get(gloss)
 
 
 def stratum_name(r: dict) -> str:
@@ -318,7 +329,13 @@ def render_results(res: dict, declared: str | None) -> str:
     else:
         lead = ("The models disagree on the forward clip ("
                 + ", ".join(f"{_e(R.label(k))}: <b>{_e(tops[k])}</b>" for k in keys) + ").")
-    if anchor and anchor in MATE:
+    if anchor and anchor in SYMMETRIC:
+        pair = ""
+        expect = (f"{lead} {_e(anchor)} belongs to the ASL-Citizen-Rev38 pair {_e(MATE[anchor])} &#8644; "
+                  f"{_e(anchor)}, but it is temporally symmetric: played backward it still reads as "
+                  f"{_e(anchor)}, so its reversed clip has no mate to name (the paper scores this pair one "
+                  f"way only, {_e(MATE[anchor])} &rarr; {_e(anchor)}).")
+    elif anchor and anchor in MATE:
         r = PAIR_INFO[anchor]
         pair = (f'<span class="pib-pair"><b>{_e(anchor)}</b><span class="arr">&#8644;</span>'
                 f'<b>{_e(MATE[anchor])}</b><span class="pib-strat">{stratum_name(r)} pair</span></span>')
@@ -327,7 +344,7 @@ def render_results(res: dict, declared: str | None) -> str:
     elif anchor:
         pair = ""
         expect = (f"{lead} {_e(anchor)} is not in ASL-Citizen-Rev38, so the reversed clip has no "
-                  "certified expected answer; the table only shows whether the answer changes.")
+                  "verified expected answer; the table only shows whether the answer changes.")
     else:
         pair = ""
         expect = f"{lead} Each model's reversed clip is scored against the mate of its own answer."
@@ -340,7 +357,7 @@ def render_results(res: dict, declared: str | None) -> str:
         fwd, rev = probs[k]["forward"], probs[k]["reversed"]
         f1 = topk(fwd, 1)[0]
         r1 = topk(rev, 1)[0]
-        mate = MATE.get(anchors[k])
+        mate = expected_mate(anchors[k])
         cls, text = _verdict(rev, f1[0], mate)
         mark = {"ok": "&#10003;", "no": "&#10007;", "neutral": "&#8211;"}[cls]
         sep = ' class="pib-host"' if prev_host is not None and host != prev_host else ""
@@ -362,7 +379,7 @@ def render_results(res: dict, declared: str | None) -> str:
     cards = []
     for k in keys:
         f5, r5 = topk(probs[k]["forward"]), topk(probs[k]["reversed"])
-        mate = MATE.get(anchors[k])
+        mate = expected_mate(anchors[k])
         cards.append(
             f'<section class="pib-card"><h4>{_e(R.label(k))}</h4><div class="pib-cols">'
             + _topk_table(f5, "Forward clip, top 5", "fwd")
@@ -382,8 +399,8 @@ def render_results(res: dict, declared: str | None) -> str:
                  f'{n} models: {t["models"]:.2f}&nbsp;s.'
                  + (" TGCN and GCN-BERT read the centred 50-frame window of the clip, as in the paper."
                     if any(not k.startswith("pocketsign") for k in keys) else "")
-                 + (" GCN-BERT does not use frame order, so its forward and reversed answers are the "
-                    "same: the paper's order-blind control." if any(k.startswith("gcn_bert") for k in keys)
+                 + (" GCN-BERT's trained answers do not change with frame order, so its forward and "
+                    "reversed answers are the same." if any(k.startswith("gcn_bert") for k in keys)
                     else "")
                  + "</p>")
     return '<div class="pib-out">' + "".join(parts) + "</div>"
@@ -472,7 +489,7 @@ HEADER = f"""
   <h1 class="pib-title">Play It Backward: Do Sign Language Recognizers Read the Direction of Time?</h1>
   <p class="pib-authors">{", ".join(f'<span>{_e(n)}<sup>{s}</sup></span>' for n, s in AUTHORS)}</p>
   <p class="pib-affils">{"".join(f'<span><sup>{s}</sup>{_e(a)}</span>' for s, a in AFFILS)}</p>
-  <p class="pib-venue"><span class="pib-pill">Under review</span></p>
+  <p class="pib-venue"><span class="pib-pill">VISAPP 2027</span></p>
   <nav class="pib-links" aria-label="Project links">{_links_html()}</nav>
 </header>
 <p class="pib-lead">Played backward, <b>PROMOTE</b> looks like <b>DEMOTE</b>. Pick an example or sign
@@ -487,20 +504,25 @@ answer, the *mate*. Playing a clip backward therefore separates a recognizer tha
 order* from one that *reads the direction of time*.
 
 **ASL-Citizen-Rev38** has 38 reversal pairs on the official ASL-Citizen test split (19 Exact,
-19 Almost Exact). The pairs were graded by two annotators and certified pair by pair by a Deaf native
-ASL signer, external to the model's development. On the 467 test clips of the 19 Exact pairs,
-training PocketSign against each clip's own reversed copy (the reverse negative) makes it name the
-mate on **51%** of the reversed clips instead of **43%**. Global top-1 barely moves (0.719 → 0.730):
-reading direction could raise top-1 by at most 0.3 points. A high top-1 is like a perfect score on an
-exam that never asks the question; the reversal test asks it.
+19 Almost Exact). The pairs were graded by two annotators and verified pair by pair by a Deaf native
+ASL signer, one of the authors (L.U.), who took no part in developing the models. Two glosses, KICK1
+and ERUPT1 (†), are temporally symmetric: played backward they read as themselves, so their pairs are
+scored one way only, which leaves 442 scored clips in the 19 Exact pairs. On them, training
+PocketSign against each clip's own reversed copy (the reverse negative, a positive control for the
+test) makes it name the mate on **52.0%** of the reversed clips instead of **43.2%** (51.4% against
+44.3% over three seeds; in-sample, since this model proposed the candidate pairs). Global top-1
+barely moves (0.719 → 0.730): reading direction on these pairs could raise top-1 by at most 0.27
+points. A high top-1 is like a perfect score on an exam that never asks the question; the reversal
+test asks it.
 
 **The recognizers.** PocketSign, TGCN and GCN-BERT, the three pose recognizers of the paper's
 reversal test, each trained twice on ASL-Citizen (seed 379): with cross-entropy alone, *CE
 (reference)*, and with the reverse negative added. *Compare all three* runs the six models on the
-same clip. GCN-BERT does not use frame order: it gives the same answer forward and backward, which
-is what the reversal test should report for a model that cannot see time.
+same clip. GCN-BERT gives the same answer forward and backward: it has a trainable positional scalar
+per frame, so this invariance is learned, and it is what the reversal test reports for a model that
+reads no direction.
 
-**Try it.** Click an example, or sign one of the glosses listed under *The 38 certified reversal
+**Try it.** Click an example, or sign one of the glosses listed under *The 38 verified reversal
 pairs* (for example PROMOTE, SUNRISE or BORROW). Face the camera, with the upper body and both hands
 visible.
 """
@@ -531,7 +553,10 @@ to ASL-Citizen or was used for training. Sources and licence: `examples/README.m
 def pairs_md() -> str:
     rows = ["| # | Gloss A | Gloss B | Stratum |", "|---:|---|---|---|"]
     for r in PAIR_ROWS:
-        rows.append(f'| {r["pair_id"]} | {r["gloss_a"]} | {r["gloss_b"]} | {stratum_name(r)} |')
+        a, b = (g + (" †" if g in SYMMETRIC else "") for g in (r["gloss_a"], r["gloss_b"]))
+        rows.append(f'| {r["pair_id"]} | {a} | {b} | {stratum_name(r)} |')
+    rows.append("\n† temporally symmetric: played backward it reads as itself; its pair is scored "
+                "one way only.")
     return "\n".join(rows)
 
 
@@ -819,7 +844,7 @@ def build_ui():
                 gifs.render()
         with gr.Accordion("About the reversal test", open=False):
             gr.Markdown(EXPLAIN)
-        with gr.Accordion("The 38 certified reversal pairs", open=False):
+        with gr.Accordion("The 38 verified reversal pairs", open=False):
             gr.Markdown(pairs_md())
         gr.Markdown(DISCLAIMER, elem_classes=["pib-foot"])
         run.click(predict, inputs=[video, mode, declared, recognizer], outputs=[result, gifs])

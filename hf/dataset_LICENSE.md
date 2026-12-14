@@ -11,9 +11,9 @@ Rodríguez, Larry Umberger and Gissella Bejarano.
 The following content is licensed under the Creative Commons Attribution 4.0 International licence
 (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/ :
 
-- `pairs/pairs_certified.csv`: the 38 certified reversal pairs (19 Exact, 19 Almost Exact) and
+- `pairs/pairs_certified.csv`: the 38 verified reversal pairs (19 Exact, 19 Almost Exact) and
   their annotations.
-- `pairs/pairs_dropped.csv`: the 12 graded candidate pairs not confirmed at certification, with
+- `pairs/pairs_dropped.csv`: the 12 graded candidate pairs not confirmed at verification, with
   the reasons.
 - In `rev38/rev38_test_clips.csv`, the pair columns `mate_gloss`, `mate_label_idx`, `pair_id`,
   `stratum` and `symmetric_gloss`.
